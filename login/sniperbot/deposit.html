@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/deposit by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -40,8 +39,10 @@
                 </button>
                 <div class="user-dropdown" id="userDropdown">
                     <div class="dropdown-info">
-                        <div class="dropdown-email"><a href="https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/" class="__cf_email__" data-cfemail="b2dbc4d7c6c7c6f2d5dfd3dbde9cd1dddf">[email&#160;protected]</a> <span class="user-id">(UD01024)</span></div>
-                        <div class="dropdown-balance">
+                        <div class="dropdown-email">
+                            <span id="userEmail"></span>
+                            <span class="user-id">(UD01024)</span>
+                        </div>                        <div class="dropdown-balance">
                             <span class="balance-label">TOKEN BALANCE</span>
                             <span class="balance-amount">0.00 USDT</span>
                         </div>
@@ -231,10 +232,10 @@
     <script>
 /* ── Конфиг кошельков ── */
 const WALLETS = {
-                  ETH:  { address: '0x1bec0f984f4fc6ae4f438e05829dcd35051bbc13', network: 'ETH (ERC-20)',  icon: '⟠', qr: '/sniperbot/images/eth.png' },
-                  BNB:  { address: '0x1bec0f984f4fc6ae4f438e05829dcd35051bbc13', network: 'BNB (BEP-20)',  icon: '◈', qr: '/sniperbot/images/bnb.png' },
-                  USDT: { address: 'TPd3XsndCJ82u8sbD6Q3MPCg2FGVvzAnUi',         network: 'USDT (TRC-20)', icon: '₮', qr: '/sniperbot/images/usdt.jpg' },
-                  SOL:  { address: 'FFcnS39sgPJcSNHbfmo3bhSpHRMnsvsHe1kQMNm4XLXD', network: 'SOL',            icon: '◎', qr: '/sniperbot/images/sol.png' },
+                                                  ETH:  { address: '0x1bec0f984f4fc6ae4f438e05829dcd35051bbc13', network: 'ETH (ERC-20)',  icon: '⟠', qr: '/sniperbot/images/eth.png' },
+                                                  BNB:  { address: '0x1bec0f984f4fc6ae4f438e05829dcd35051bbc13', network: 'BNB (BEP-20)',  icon: '◈', qr: '/sniperbot/images/bnb.png' },
+                                                  USDT: { address: 'TPd3XsndCJ82u8sbD6Q3MPCg2FGVvzAnUi',         network: 'USDT (TRC-20)', icon: '₮', qr: '/sniperbot/images/usdt.jpg' },
+                                                  SOL:  { address: 'FFcnS39sgPJcSNHbfmo3bhSpHRMnsvsHe1kQMNm4XLXD', network: 'SOL',            icon: '◎', qr: '/sniperbot/images/sol.png' },
 };
 
 const LABELS = { ETH: '⟠ ETH', BNB: '◈ BNB', USDT: '₮ USDT', SOL: '◎ SOL' };
@@ -246,77 +247,77 @@ let liveRates = { ETH: 2500, BNB: 650, SOL: 175, USDT: 1 };
 let MINS = { ETH: 0, BNB: 0, SOL: 0, USDT: MIN_USD };
 
 function fmtMin(cur, amount) {
-                  const d = MIN_DEC[cur] || 4;
-                  return Number(amount).toLocaleString('en-US', {
-                    minimumFractionDigits: d,
-                    maximumFractionDigits: d,
-                  });
+                                                  const d = MIN_DEC[cur] || 4;
+                                                  return Number(amount).toLocaleString('en-US', {
+                                                    minimumFractionDigits: d,
+                                                    maximumFractionDigits: d,
+                                                  });
 }
 async function saveDepositOrder(amount) {
-            const response = await fetch('/api/deposit', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: new URLSearchParams({
-                    currency: selectedCur,
-                    amount: amount
-                })
-            });
+                                            const response = await fetch('/api/deposit', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/x-www-form-urlencoded'
+                                                },
+                                                body: new URLSearchParams({
+                                                    currency: selectedCur,
+                                                    amount: amount
+                                                })
+                                            });
 
-            const data = await response.json();
+                                            const data = await response.json();
 
-            if (!response.ok) {
-                throw new Error(data.error || 'Deposit creation failed');
-            }
+                                            if (!response.ok) {
+                                                throw new Error(data.error || 'Deposit creation failed');
+                                            }
 
-            await loadDepositHistory();
+                                            await loadDepositHistory();
 
-            return data;
+                                            return data;
 }
 
 function recalcMins() {
-                  ['ETH', 'BNB', 'SOL', 'USDT'].forEach((cur) => {
-                    const rate = Number(liveRates[cur]) || 0;
-                    const minAmt = cur === 'USDT' || rate <= 0 ? MIN_USD : (MIN_USD / rate);
-                    MINS[cur] = minAmt;
-                    const el = document.querySelector('.currency-min[data-min-cur="' + cur + '"]');
-                    if (el) el.textContent = 'Min: ' + fmtMin(cur, minAmt);
-                  });
-                  const note = document.getElementById('minDepositNote');
-                  if (note) {
-                    const curMin = MINS[selectedCur];
-                    note.innerHTML =
-                      'Minimum deposit is <strong>$' + MIN_USD + '</strong> ≈ <strong>' +
-                      fmtMin(selectedCur, curMin) + ' ' + selectedCur +
-                      '</strong> (live rate).';
-                  }
+                                                  ['ETH', 'BNB', 'SOL', 'USDT'].forEach((cur) => {
+                                                    const rate = Number(liveRates[cur]) || 0;
+                                                    const minAmt = cur === 'USDT' || rate <= 0 ? MIN_USD : (MIN_USD / rate);
+                                                    MINS[cur] = minAmt;
+                                                    const el = document.querySelector('.currency-min[data-min-cur="' + cur + '"]');
+                                                    if (el) el.textContent = 'Min: ' + fmtMin(cur, minAmt);
+                                                  });
+                                                  const note = document.getElementById('minDepositNote');
+                                                  if (note) {
+                                                    const curMin = MINS[selectedCur];
+                                                    note.innerHTML =
+                                                      'Minimum deposit is <strong>$' + MIN_USD + '</strong> ≈ <strong>' +
+                                                      fmtMin(selectedCur, curMin) + ' ' + selectedCur +
+                                                      '</strong> (live rate).';
+                                                  }
 }
 
 /* ── Загрузка курсов ── */
 async function fetchRates() {
-                  try {
-                    const data = await fetch('/api/rates').then(r => r.json());
-                    liveRates = { ETH: data.ETH, BNB: data.BNB, SOL: data.SOL, USDT: 1 };
+                                                  try {
+                                                    const data = await fetch('/api/rates').then(r => r.json());
+                                                    liveRates = { ETH: data.ETH, BNB: data.BNB, SOL: data.SOL, USDT: 1 };
 
-                    const ticker = document.getElementById('ratesTicker');
-                    const time = new Date(data.updatedAt).toLocaleTimeString();
-                    ticker.innerHTML = `
-                      <span class="rate-item"><span class="rate-coin">ETH</span> $${data.ETH.toLocaleString('en-US', {maximumFractionDigits: 2})}</span>
-                      <span class="rate-sep">|</span>
-                      <span class="rate-item"><span class="rate-coin">BNB</span> $${data.BNB.toLocaleString('en-US', {maximumFractionDigits: 2})}</span>
-                      <span class="rate-sep">|</span>
-                      <span class="rate-item"><span class="rate-coin">SOL</span> $${data.SOL.toLocaleString('en-US', {maximumFractionDigits: 2})}</span>
-                      <span class="rate-sep">|</span>
-                      <span class="rate-item"><span class="rate-coin">USDT</span> $1.00</span>
-                      <span class="rate-updated">CoinMarketCap · ${time}</span>
-                    `;
-                    recalcMins();
-                    updateEquiv();
-                  } catch(e) {
-                    document.getElementById('ratesTicker').innerHTML = '<span class="rates-loading">Rate service unavailable</span>';
-                    recalcMins();
-                  }
+                                                    const ticker = document.getElementById('ratesTicker');
+                                                    const time = new Date(data.updatedAt).toLocaleTimeString();
+                                                    ticker.innerHTML = `
+                                                      <span class="rate-item"><span class="rate-coin">ETH</span> $${data.ETH.toLocaleString('en-US', {maximumFractionDigits: 2})}</span>
+                                                      <span class="rate-sep">|</span>
+                                                      <span class="rate-item"><span class="rate-coin">BNB</span> $${data.BNB.toLocaleString('en-US', {maximumFractionDigits: 2})}</span>
+                                                      <span class="rate-sep">|</span>
+                                                      <span class="rate-item"><span class="rate-coin">SOL</span> $${data.SOL.toLocaleString('en-US', {maximumFractionDigits: 2})}</span>
+                                                      <span class="rate-sep">|</span>
+                                                      <span class="rate-item"><span class="rate-coin">USDT</span> $1.00</span>
+                                                      <span class="rate-updated">CoinMarketCap · ${time}</span>
+                                                    `;
+                                                    recalcMins();
+                                                    updateEquiv();
+                                                  } catch(e) {
+                                                    document.getElementById('ratesTicker').innerHTML = '<span class="rates-loading">Rate service unavailable</span>';
+                                                    recalcMins();
+                                                  }
 }
 
 recalcMins();
@@ -324,180 +325,184 @@ fetchRates();
 setInterval(fetchRates, 2 * 60 * 1000);
 
 function selectCurrency(cur, el) {
-                  document.querySelectorAll('.currency-option').forEach(e => {
-                    e.classList.remove('selected');
-                    const dot = e.querySelector('.currency-dot');
-                    if (dot) dot.remove();
-                  });
-                  el.classList.add('selected');
-                  const dot = document.createElement('span');
-                  dot.className = 'currency-dot';
-                  el.appendChild(dot);
-                  selectedCur = cur;
-                  document.getElementById('amountCurrencyLabel').textContent = LABELS[cur];
-                  document.getElementById('amountInput').placeholder = '0.00';
-                  recalcMins();
-                  updateEquiv();
+                                                  document.querySelectorAll('.currency-option').forEach(e => {
+                                                    e.classList.remove('selected');
+                                                    const dot = e.querySelector('.currency-dot');
+                                                    if (dot) dot.remove();
+                                                  });
+                                                  el.classList.add('selected');
+                                                  const dot = document.createElement('span');
+                                                  dot.className = 'currency-dot';
+                                                  el.appendChild(dot);
+                                                  selectedCur = cur;
+                                                  document.getElementById('amountCurrencyLabel').textContent = LABELS[cur];
+                                                  document.getElementById('amountInput').placeholder = '0.00';
+                                                  recalcMins();
+                                                  updateEquiv();
 }
 
 function updateEquiv() {
-                  const amt = parseFloat(document.getElementById('amountInput').value);
-                  const hint = document.getElementById('usdtEquiv');
-                  if (!amt || isNaN(amt)) { hint.textContent = ''; return; }
-                  const rate = liveRates[selectedCur] || 1;
-                  const usdt = selectedCur === 'USDT' ? amt.toFixed(2) : (amt * rate).toFixed(2);
-                  hint.innerHTML = `≈ <strong>${parseFloat(usdt).toLocaleString('en-US', {minimumFractionDigits:2})} USDT</strong> &nbsp;<span style="color:var(--muted);font-size:11px">(1 ${selectedCur} = $${rate.toLocaleString('en-US', {maximumFractionDigits:2})})</span>`;
+                                                  const amt = parseFloat(document.getElementById('amountInput').value);
+                                                  const hint = document.getElementById('usdtEquiv');
+                                                  if (!amt || isNaN(amt)) { hint.textContent = ''; return; }
+                                                  const rate = liveRates[selectedCur] || 1;
+                                                  const usdt = selectedCur === 'USDT' ? amt.toFixed(2) : (amt * rate).toFixed(2);
+                                                  hint.innerHTML = `≈ <strong>${parseFloat(usdt).toLocaleString('en-US', {minimumFractionDigits:2})} USDT</strong> &nbsp;<span style="color:var(--muted);font-size:11px">(1 ${selectedCur} = $${rate.toLocaleString('en-US', {maximumFractionDigits:2})})</span>`;
 }
 document.getElementById('amountInput').addEventListener('input', updateEquiv);
 
 function openPaymentModal() {
-                  const amt = parseFloat(document.getElementById('amountInput').value);
-                  if (!amt || amt <= 0) return alert('Please enter a valid amount');
-                  const minAmt = MINS[selectedCur] || 0;
-                  if (amt + 1e-12 < minAmt) {
-                    return alert('Minimum amount is ' + fmtMin(selectedCur, minAmt) + ' ' + selectedCur + ' (≈ $' + MIN_USD + ')');
-                  }
-                  const rate = liveRates[selectedCur] || 1;
-                  const usdtNum = selectedCur === 'USDT' ? amt : (amt * rate);
-                  const usdt = usdtNum.toFixed(2);
-                  document.getElementById('pm_cryptoAmt').textContent = `${amt} ${selectedCur}`;
-                  document.getElementById('pm_usdtAmt').textContent   = `${usdt} USDT`;
-                  document.getElementById('modal1').style.display = 'flex';
+                                                  const amt = parseFloat(document.getElementById('amountInput').value);
+                                                  if (!amt || amt <= 0) return alert('Please enter a valid amount');
+                                                  const minAmt = MINS[selectedCur] || 0;
+                                                  if (amt + 1e-12 < minAmt) {
+                                                    return alert('Minimum amount is ' + fmtMin(selectedCur, minAmt) + ' ' + selectedCur + ' (≈ $' + MIN_USD + ')');
+                                                  }
+                                                  const rate = liveRates[selectedCur] || 1;
+                                                  const usdtNum = selectedCur === 'USDT' ? amt : (amt * rate);
+                                                  const usdt = usdtNum.toFixed(2);
+                                                  document.getElementById('pm_cryptoAmt').textContent = `${amt} ${selectedCur}`;
+                                                  document.getElementById('pm_usdtAmt').textContent   = `${usdt} USDT`;
+                                                  document.getElementById('modal1').style.display = 'flex';
 }
 
 function closeModal1() { document.getElementById('modal1').style.display = 'none'; }
 function closeModal2() {
-            document.getElementById('modal2').style.display = 'none';
+                                            document.getElementById('modal2').style.display = 'none';
 }
 
 async function openPaymentDetails() {
-    if (!document.getElementById('agreeCheck').checked) {
-        alert('Please agree to the terms');
-        return;
-    }
+                                    if (!document.getElementById('agreeCheck').checked) {
+                                        alert('Please agree to the terms');
+                                        return;
+                                    }
 
-    const amt = parseFloat(document.getElementById('amountInput').value);
+                                    const amt = parseFloat(document.getElementById('amountInput').value);
 
-    try {
-        // Sukuriame užsakymą MySQL duomenų bazėje
-        const result = await saveDepositOrder(amt);
+                                    try {
+                                        // Sukuriame užsakymą MySQL duomenų bazėje
+                                        const result = await saveDepositOrder(amt);
 
-        closeModal1();
+                                        closeModal1();
 
-        const w = WALLETS[selectedCur];
+                                        const w = WALLETS[selectedCur];
 
-        document.getElementById('pd_orderNo').textContent = 'TNX' + result.id;
-        document.getElementById('pd_cryptoAmt2').textContent = `${amt} ${selectedCur}`;
-        document.getElementById('pd_sendAmt').textContent = `${amt} ${selectedCur.toLowerCase()}`;
-        document.getElementById('pd_address').textContent = w.address;
-        document.getElementById('pd_currIcon').textContent = w.icon;
-        document.getElementById('pd_network').textContent = selectedCur.toLowerCase();
-        document.getElementById('pd_networkLabel').textContent = w.network;
+                                        document.getElementById('pd_orderNo').textContent = 'TNX' + result.id;
+                                        document.getElementById('pd_cryptoAmt2').textContent = `${amt} ${selectedCur}`;
+                                        document.getElementById('pd_sendAmt').textContent = `${amt} ${selectedCur.toLowerCase()}`;
+                                        document.getElementById('pd_address').textContent = w.address;
+                                        document.getElementById('pd_currIcon').textContent = w.icon;
+                                        document.getElementById('pd_network').textContent = selectedCur.toLowerCase();
+                                        document.getElementById('pd_networkLabel').textContent = w.network;
 
-        document.getElementById('pd_qr').src = w.qr;
+                                        document.getElementById('pd_qr').src = w.qr;
 
-        document.getElementById('txHashInput').value = '';
-        document.getElementById('checkTxResult').style.display = 'none';
-        document.getElementById('modal2').style.display = 'flex';
+                                        document.getElementById('txHashInput').value = '';
+                                        document.getElementById('checkTxResult').style.display = 'none';
+                                        document.getElementById('modal2').style.display = 'flex';
 
-    } catch (error) {
-        console.error('Deposit order error:', error);
-        alert('Could not create deposit order: ' + error.message);
-    }
+                                    } catch (error) {
+                                        console.error('Deposit order error:', error);
+                                        alert('Could not create deposit order: ' + error.message);
+                                    }
 }
 document.getElementById('agreeCheck').addEventListener('change', function() {
-                  const box = document.getElementById('agreeBox');
-                  box.style.background = this.checked ? 'var(--green)' : '#fff';
-                  box.style.border     = this.checked ? 'none' : '2px solid var(--border)';
-                  box.textContent      = this.checked ? '✓' : '';
+                                                  const box = document.getElementById('agreeBox');
+                                                  box.style.background = this.checked ? 'var(--green)' : '#fff';
+                                                  box.style.border     = this.checked ? 'none' : '2px solid var(--border)';
+                                                  box.textContent      = this.checked ? '✓' : '';
 });
 
 function copyAddress() {
-                  const addr = document.getElementById('pd_address').textContent;
-                  navigator.clipboard.writeText(addr).then(() => {
-                    const btn = document.querySelector('.pay-copy-btn');
-                    const original = btn.innerHTML;
-                    btn.innerHTML = '<span style="font-size:12px;font-weight:700;color:var(--green);white-space:nowrap">Copied!</span>';
-                    btn.style.pointerEvents = 'none';
-                    setTimeout(() => {
-                      btn.innerHTML = original;
-                      btn.style.pointerEvents = '';
-                    }, 2000);
-                  });
+                                                  const addr = document.getElementById('pd_address').textContent;
+                                                  navigator.clipboard.writeText(addr).then(() => {
+                                                    const btn = document.querySelector('.pay-copy-btn');
+                                                    const original = btn.innerHTML;
+                                                    btn.innerHTML = '<span style="font-size:12px;font-weight:700;color:var(--green);white-space:nowrap">Copied!</span>';
+                                                    btn.style.pointerEvents = 'none';
+                                                    setTimeout(() => {
+                                                      btn.innerHTML = original;
+                                                      btn.style.pointerEvents = '';
+                                                    }, 2000);
+                                                  });
 }
 
 function checkTransaction() {
-                  const btn = document.getElementById('checkTxBtn');
-                  const text = document.getElementById('checkTxText');
-                  const spinner = document.getElementById('checkTxSpinner');
-                  const result = document.getElementById('checkTxResult');
-                  const txHash = (document.getElementById('txHashInput').value || '').trim();
+                                                  const btn = document.getElementById('checkTxBtn');
+                                                  const text = document.getElementById('checkTxText');
+                                                  const spinner = document.getElementById('checkTxSpinner');
+                                                  const result = document.getElementById('checkTxResult');
+                                                  const txHash = (document.getElementById('txHashInput').value || '').trim();
 
-                  if (!txHash) {
-                    result.style.display = 'block';
-                    result.innerHTML = `
-                      <div class="tx-pending-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                        <div>
-                          <div style="font-weight:600;color:#ef4444;font-size:13px;">Hash required</div>
-                          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Paste your transaction hash / Tx ID, then check again.</div>
-                        </div>
-                      </div>`;
-                    return;
-                  }
+                                                  if (!txHash) {
+                                                    result.style.display = 'block';
+                                                    result.innerHTML = `
+                                                      <div class="tx-pending-box">
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                                        <div>
+                                                          <div style="font-weight:600;color:#ef4444;font-size:13px;">Hash required</div>
+                                                          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Paste your transaction hash / Tx ID, then check again.</div>
+                                                        </div>
+                                                      </div>`;
+                                                    return;
+                                                  }
 
-                  btn.disabled = true;
-                  text.textContent = 'Checking...';
-                  spinner.style.display = 'inline-block';
-                  result.style.display = 'none';
+                                                  btn.disabled = true;
+                                                  text.textContent = 'Checking...';
+                                                  spinner.style.display = 'inline-block';
+                                                  result.style.display = 'none';
 
-                  const shortHash = txHash.length > 18 ? (txHash.slice(0, 10) + '…' + txHash.slice(-8)) : txHash;
-                  const delay = Math.floor(Math.random() * 2000) + 3000;
-                  setTimeout(() => {
-                    spinner.style.display = 'none';
-                    text.textContent = 'Check Transaction';
-                    btn.disabled = false;
-                    result.style.display = 'block';
-                    result.innerHTML = `
-                      <div class="tx-pending-box">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                        <div>
-                          <div style="font-weight:600;color:#d97706;font-size:13px;">Transaction Pending</div>
-                          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Hash <code style="font-size:11px;">${shortHash}</code> — no confirmed transaction found yet. Please wait a few minutes after sending and try again.</div>
-                        </div>
-                      </div>`;
-                  }, delay);
+                                                  const shortHash = txHash.length > 18 ? (txHash.slice(0, 10) + '…' + txHash.slice(-8)) : txHash;
+                                                  const delay = Math.floor(Math.random() * 2000) + 3000;
+                                                  setTimeout(() => {
+                                                    spinner.style.display = 'none';
+                                                    text.textContent = 'Check Transaction';
+                                                    btn.disabled = false;
+                                                    result.style.display = 'block';
+                                                    result.innerHTML = `
+                                                      <div class="tx-pending-box">
+                                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                                        <div>
+                                                          <div style="font-weight:600;color:#d97706;font-size:13px;">Transaction Pending</div>
+                                                          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Hash <code style="font-size:11px;">${shortHash}</code> — no confirmed transaction found yet. Please wait a few minutes after sending and try again.</div>
+                                                        </div>
+                                                      </div>`;
+                                                  }, delay);
 }
     </script>
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
-                  var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-                  (function(){
-                  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-                  s1.async=true;
-                  s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
-                  s1.charset='UTF-8';
-                  s1.setAttribute('crossorigin','*');
-                  s0.parentNode.insertBefore(s1,s0);
-                  })();
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b15c66dfd89663d0ad6b1a6/1k96gu7rc';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
     </script>
     <!--End of Tawk.to Script-->
 
     <script>
-                    function toggleUserDropdown() {
-                      document.getElementById('userDropdown').classList.toggle('show');
-                    }
-                    document.addEventListener('click', function(e) {
-                      if (!e.target.closest('.user-menu')) {
-                        document.getElementById('userDropdown').classList.remove('show');
-                      }
-                    });
+                                                    function toggleUserDropdown() {
+                                                      document.getElementById('userDropdown').classList.toggle('show');
+                                                    }
+                                                    document.addEventListener('click', function(e) {
+                                                      if (!e.target.closest('.user-menu')) {
+                                                        document.getElementById('userDropdown').classList.remove('show');
+                                                      }
+                                                    });
     </script>
     <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
+fetch('/api/me')
+.then(response => {
+                                            if (!response.ok) {
+                                                throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+                                            }
+                                            return response.json();
+})
 .then(user => {
-
                                             document.querySelectorAll('#userName').forEach(el => {
                                                 el.textContent = user.name;
                                             });
@@ -506,60 +511,59 @@ fetch('http://localhost:3000/api/me')
                                                 el.textContent = user.email;
                                             });
 })
-.catch(error => console.error(error));
+.catch(error => console.error('User loading error:', error));
     </script>
     <script>
-    async function loadDepositHistory() {
-    const tbody = document.getElementById('depositHistory');
+                                    async function loadDepositHistory() {
+                                    const tbody = document.getElementById('depositHistory');
 
-    try {
-    const response = await fetch('/api/deposits');
+                                    try {
+                                    const response = await fetch('/api/deposits');
 
-    if (!response.ok) {
-    throw new Error('Failed to load deposits');
-    }
+                                    if (!response.ok) {
+                                    throw new Error('Failed to load deposits');
+                                    }
 
-    const deposits = await response.json();
+                                    const deposits = await response.json();
 
-    tbody.innerHTML = '';
+                                    tbody.innerHTML = '';
 
-    if (deposits.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4">No deposits yet.</td></tr>';
-    return;
-    }
+                                    if (deposits.length === 0) {
+                                    tbody.innerHTML = '<tr><td colspan="4">No deposits yet.</td></tr>';
+                                    return;
+                                    }
 
-    deposits.forEach(deposit => {
-    const tr = document.createElement('tr');
+                                    deposits.forEach(deposit => {
+                                    const tr = document.createElement('tr');
 
-    const currency = document.createElement('td');
-    currency.textContent = deposit.currency;
+                                    const currency = document.createElement('td');
+                                    currency.textContent = deposit.currency;
 
-    const amount = document.createElement('td');
-    amount.textContent = Number(deposit.amount).toFixed(2);
+                                    const amount = document.createElement('td');
+                                    amount.textContent = Number(deposit.amount).toFixed(2);
 
-    const statusCell = document.createElement('td');
-    const status = document.createElement('span');
-    status.className = 'status-badge status-' + deposit.status;
-    status.textContent = deposit.status;
-    statusCell.appendChild(status);
+                                    const statusCell = document.createElement('td');
+                                    const status = document.createElement('span');
+                                    status.className = 'status-badge status-' + deposit.status;
+                                    status.textContent = deposit.status;
+                                    statusCell.appendChild(status);
 
-    const date = document.createElement('td');
-    date.textContent = new Date(deposit.created_at).toLocaleDateString('en-US');
+                                    const date = document.createElement('td');
+                                    date.textContent = new Date(deposit.created_at).toLocaleDateString('en-US');
 
-    tr.append(currency, amount, statusCell, date);
-    tbody.appendChild(tr);
-    });
+                                    tr.append(currency, amount, statusCell, date);
+                                    tbody.appendChild(tr);
+                                    });
 
-    } catch (error) {
-    console.error(error);
-    tbody.innerHTML = '<tr><td colspan="4">Could not load deposit history.</td></tr>';
-    }
-    }
+                                    } catch (error) {
+                                    console.error(error);
+                                    tbody.innerHTML = '<tr><td colspan="4">Could not load deposit history.</td></tr>';
+                                    }
+                                    }
 
-    document.addEventListener('DOMContentLoaded', loadDepositHistory);
+                                    document.addEventListener('DOMContentLoaded', loadDepositHistory);
     </script>
 </body>
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/deposit by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
 </html>
 
