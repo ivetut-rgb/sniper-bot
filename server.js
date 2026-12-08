@@ -306,11 +306,8 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
     }
 });
 
-let ratesCache = null;
-let ratesCacheAt = 0;
-let ratesRequest = null;
 
-const RATES_CACHE_TIME = 60 * 1000; // 60 seconds
+
 
 
 let ratesCache = null;
