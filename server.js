@@ -306,18 +306,22 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
     }
 });
 
-// Cryptocurrency rates
 app.get('/api/rates', async (req, res) => {
     try {
-        const response = await fetch(
-            'https://api.binance.com/api/v3/ticker/price?symbols=%5B%22ETHUSDT%22,%22BNBUSDT%22,%22SOLUSDT%22%5D'
-        );
+        const url = 'https://api.binance.com/api/v3/ticker/price?symbols=%5B%22ETHUSDT%22,%22BNBUSDT%22,%22SOLUSDT%22%5D';
+
+        const response = await fetch(url);
 
         if (!response.ok) {
-            throw new Error(`Binance API error: ${response.status}`);
+            const errorText = await response.text();
+
+            console.error('BINANCE ERROR:', response.status, errorText);
+
+            throw new Error(`Binance HTTP ${response.status}`);
         }
 
         const data = await response.json();
+
         const prices = {};
 
         data.forEach(item => {
@@ -333,7 +337,8 @@ app.get('/api/rates', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Rates error:', error.message);
+        console.error('RATES ERROR:', error);
+
         res.status(503).json({
             error: 'Could not load rates'
         });
