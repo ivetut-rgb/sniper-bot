@@ -73,7 +73,7 @@ function requireAuth(req, res, next) {
 app.use('/no-login', express.static(NO_LOGIN_DIR));
 
 app.get('/', (req, res) => {
-    res.redirect('/no-login/login.html');
+    res.sendFile(path.join(NO_LOGIN_DIR, 'index.html'));
 });
 
 // Registration
