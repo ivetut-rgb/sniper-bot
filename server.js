@@ -4,68 +4,79 @@ const mysql = require('mysql2/promise');
 const session = require('express-session');
 const bcrypt = require('bcrypt');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 
-const NO_LOGIN_DIR = 'C:/xampp/htdocs/no-login/sniperbot';
-const LOGIN_DIR = 'C:/xampp/htdocs/login/sniperbot';
+const PORT = process.env.PORT || 3000;
+
+const NO_LOGIN_DIR = path.join(__dirname, 'no-login', 'sniperbot');
+const LOGIN_DIR = path.join(__dirname, 'login', 'sniperbot');
+
+app.set('trust proxy', 1);
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-const fs = require('fs');
+// Check required environment variables
+const requiredEnv = [
+    'SESSION_SECRET',
+    'DB_HOST',
+    'DB_USER',
+    'DB_PASSWORD',
+    'DB_NAME'
+];
 
-console.log(
-    'QR FILE EXISTS:',
-    fs.existsSync(path.join(LOGIN_DIR, 'images', 'qr-sol.png'))
-);
+const missingEnv = requiredEnv.filter(key => !process.env[key]);
 
-console.log('LOGIN_DIR:', LOGIN_DIR);
-console.log('IMAGES PATH:', path.join(LOGIN_DIR, 'images'));
-console.log('FILES:', require('fs').readdirSync(path.join(LOGIN_DIR, 'images')));
+if (missingEnv.length) {
+    console.error('Missing environment variables:', missingEnv);
+    process.exit(1);
+}
 
+const pool = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 4000),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    ssl: {
+        rejectUnauthorized: true
+    },
+    waitForConnections: true,
+    connectionLimit: 5
+});
 
-app.use('/sniperbot/images', express.static(
-    path.join(LOGIN_DIR, 'images')
-));
-app.use('/images', express.static(path.join(LOGIN_DIR, 'images')));
-app.use('/sniperbot/images', express.static(path.join(LOGIN_DIR, 'images')));
-
+// Session configuration
 app.use(session({
-    secret: 'CHANGE-THIS-TO-A-LONG-RANDOM-SECRET',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
         sameSite: 'lax',
-        secure: false,
+        secure: true,
         maxAge: 24 * 60 * 60 * 1000
     }
 }));
 
-const db = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    password: '',
-    database: 'claude_bot',
-    waitForConnections: true,
-    connectionLimit: 10
-});
-
+// Authentication middleware
 function requireAuth(req, res, next) {
     if (!req.session.userId) {
         return res.redirect('/no-login/login.html');
     }
+
     next();
 }
 
-// Vieši login ir register puslapiai
+// Public login and registration files
 app.use('/no-login', express.static(NO_LOGIN_DIR));
 
 app.get('/', (req, res) => {
     res.redirect('/no-login/login.html');
 });
 
-// Registracija
+// Registration
 app.post('/api/register', async (req, res) => {
     try {
         const { name, email, password, password2 } = req.body;
@@ -103,12 +114,12 @@ app.post('/api/register', async (req, res) => {
         res.redirect('/no-login/login.html');
 
     } catch (error) {
-        console.error(error);
+        console.error('Registration error:', error);
         res.status(500).send('Registracijos klaida.');
     }
 });
 
-// Prisijungimas
+// Login
 app.post('/api/login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -123,14 +134,19 @@ app.post('/api/login', async (req, res) => {
         );
 
         if (!users.length) {
-            return res.status(401).send('Neteisingas el. paštas arba slaptažodis.');
+            return res.status(401).send(
+                'Neteisingas el. paštas arba slaptažodis.'
+            );
         }
 
         const user = users[0];
+
         const valid = await bcrypt.compare(password, user.password);
 
         if (!valid) {
-            return res.status(401).send('Neteisingas el. paštas arba slaptažodis.');
+            return res.status(401).send(
+                'Neteisingas el. paštas arba slaptažodis.'
+            );
         }
 
         req.session.regenerate((err) => {
@@ -144,7 +160,9 @@ app.post('/api/login', async (req, res) => {
 
             req.session.save((saveErr) => {
                 if (saveErr) {
-                    return res.status(500).send('Nepavyko išsaugoti sesijos.');
+                    return res.status(500).send(
+                        'Nepavyko išsaugoti sesijos.'
+                    );
                 }
 
                 res.redirect('/dashboard');
@@ -152,14 +170,12 @@ app.post('/api/login', async (req, res) => {
         });
 
     } catch (error) {
-        console.error(error);
+        console.error('Login error:', error);
         res.status(500).send('Prisijungimo klaida.');
     }
 });
 
-
-
-// Apsaugoti dashboard ir kiti puslapiai
+// Protected pages
 const protectedPages = [
     'dashboard.html',
     'buy-premium.html',
@@ -177,7 +193,9 @@ const protectedRoutes = [
     '/buy-premium',
     ...protectedPages.map(page => '/' + page),
     ...protectedPages.map(page => '/sniperbot/' + page),
-    ...protectedPages.map(page => '/sniperbot/' + page.replace('.html', ''))
+    ...protectedPages.map(page =>
+        '/sniperbot/' + page.replace('.html', '')
+    )
 ];
 
 app.get(protectedRoutes, requireAuth, (req, res) => {
@@ -191,11 +209,19 @@ app.get(protectedRoutes, requireAuth, (req, res) => {
         return res.sendStatus(404);
     }
 
-    res.sendFile(path.join(LOGIN_DIR, page));
+    res.sendFile(path.join(LOGIN_DIR, page), (error) => {
+        if (error && !res.headersSent) {
+            res.sendStatus(error.statusCode || 404);
+        }
+    });
 });
 
-// Apsaugoti CSS ir paveikslėliai
+// Protected CSS, JS and images
 app.use('/sniperbot/public', requireAuth,
+    express.static(path.join(LOGIN_DIR, 'public'))
+);
+
+app.use('/public', requireAuth,
     express.static(path.join(LOGIN_DIR, 'public'))
 );
 
@@ -203,14 +229,11 @@ app.use('/sniperbot/images', requireAuth,
     express.static(path.join(LOGIN_DIR, 'images'))
 );
 
-app.use('/public', requireAuth,
-    express.static(path.join(LOGIN_DIR, 'public'))
-);
-
 app.use('/images', requireAuth,
     express.static(path.join(LOGIN_DIR, 'images'))
 );
-// Prisijungusio vartotojo informacija
+
+// Current user
 app.get('/api/me', requireAuth, async (req, res) => {
     try {
         const [rows] = await db.execute(
@@ -218,25 +241,35 @@ app.get('/api/me', requireAuth, async (req, res) => {
             [req.session.userId]
         );
 
-        if (rows.length === 0) {
-            return res.status(404).json({ error: 'User not found' });
+        if (!rows.length) {
+            return res.status(404).json({
+                error: 'User not found'
+            });
         }
 
         res.json(rows[0]);
 
     } catch (error) {
         console.error('API me error:', error);
-        res.status(500).json({ error: 'Could not load user' });
+        res.status(500).json({
+            error: 'Could not load user'
+        });
     }
 });
-// Atsijungimas
+
+// Logout
 app.get('/api/logout', (req, res) => {
-    req.session.destroy(() => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).send('Logout error');
+        }
+
         res.clearCookie('connect.sid');
         res.redirect('/no-login/login.html');
     });
 });
 
+// Buy premium
 app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
     try {
         const currency = req.body.currency;
@@ -251,7 +284,7 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
             [req.session.userId]
         );
 
-        if (rows.length === 0) {
+        if (!rows.length) {
             return res.status(404).send('User not found');
         }
 
@@ -261,15 +294,17 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
             return res.redirect('/buy-premium?error=insufficient');
         }
 
-        res.send('Balance sufficient. Payment processing is not configured.');
+        res.send(
+            'Balance sufficient. Payment processing is not configured.'
+        );
 
     } catch (error) {
         console.error('Premium error:', error);
         res.status(500).send('Server error');
     }
 });
-console.log('LOGIN_DIR:', LOGIN_DIR);
 
+// Cryptocurrency rates
 app.get('/api/rates', async (req, res) => {
     try {
         const response = await fetch(
@@ -281,10 +316,11 @@ app.get('/api/rates', async (req, res) => {
         }
 
         const data = await response.json();
-
         const prices = {};
+
         data.forEach(item => {
-            prices[item.symbol.replace('USDT', '')] = Number(item.price);
+            prices[item.symbol.replace('USDT', '')] =
+                Number(item.price);
         });
 
         res.json({
@@ -297,11 +333,12 @@ app.get('/api/rates', async (req, res) => {
     } catch (error) {
         console.error('Rates error:', error.message);
         res.status(503).json({
-            error: error.message
+            error: 'Could not load rates'
         });
     }
 });
 
+// Create deposit
 app.post('/api/deposit', requireAuth, async (req, res) => {
     try {
         const { currency, amount } = req.body;
@@ -310,15 +347,20 @@ app.post('/api/deposit', requireAuth, async (req, res) => {
         const value = Number(amount);
 
         if (!allowedCurrencies.includes(currency)) {
-            return res.status(400).json({ error: 'Invalid currency' });
+            return res.status(400).json({
+                error: 'Invalid currency'
+            });
         }
 
         if (!Number.isFinite(value) || value <= 0) {
-            return res.status(400).json({ error: 'Invalid amount' });
+            return res.status(400).json({
+                error: 'Invalid amount'
+            });
         }
 
-const [result] = await db.execute(
-    `INSERT INTO deposits (user_id, currency, amount, status)
+        const [result] = await db.execute(
+            `INSERT INTO deposits
+             (user_id, currency, amount, status)
              VALUES (?, ?, ?, 'pending')`,
             [req.session.userId, currency, value]
         );
@@ -330,14 +372,17 @@ const [result] = await db.execute(
 
     } catch (error) {
         console.error('Deposit error:', error);
-        res.status(500).json({ error: 'Could not create deposit' });
+        res.status(500).json({
+            error: 'Could not create deposit'
+        });
     }
 });
 
+// Deposit history
 app.get('/api/deposits', requireAuth, async (req, res) => {
     try {
-const [rows] = await db.execute(
-    `SELECT currency, amount, status, created_at
+        const [rows] = await db.execute(
+            `SELECT currency, amount, status, created_at
              FROM deposits
              WHERE user_id = ?
              ORDER BY created_at DESC`,
@@ -354,6 +399,7 @@ const [rows] = await db.execute(
     }
 });
 
+// Update profile
 app.post('/api/profile', requireAuth, async (req, res) => {
     try {
         const name = req.body.name?.trim();
@@ -367,11 +413,11 @@ app.post('/api/profile', requireAuth, async (req, res) => {
             [name, req.session.userId]
         );
 
-        console.log('Profile updated:', {
-            userId: req.session.userId,
-            name,
-            affectedRows: result.affectedRows
-        });
+        if (!result.affectedRows) {
+            return res.status(404).send('User not found');
+        }
+
+        req.session.userName = name;
 
         res.redirect('/sniperbot/profile.html?success=1');
 
@@ -381,8 +427,7 @@ app.post('/api/profile', requireAuth, async (req, res) => {
     }
 });
 
-
-
-app.listen(3000, () => {
-    console.log('Serveris veikia: http://localhost:3000');
+// Start server
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
