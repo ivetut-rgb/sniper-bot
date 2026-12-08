@@ -306,30 +306,80 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
     }
 });
 
+let ratesCache = null;
+let ratesCacheAt = 0;
+let ratesRequest = null;
+
+const RATES_CACHE_TIME = 60 * 1000; // 60 seconds
+
 app.get('/api/rates', async (req, res) => {
     try {
-        const response = await fetch(
-            'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd'
-        );
-
-        if (!response.ok) {
-            throw new Error(`CoinGecko HTTP ${response.status}`);
+        // Return cached prices if still fresh
+        if (ratesCache && Date.now() - ratesCacheAt < RATES_CACHE_TIME) {
+            return res.json({
+                ...ratesCache,
+                updatedAt: new Date(ratesCacheAt).toISOString()
+            });
         }
 
-        const data = await response.json();
+        // Reuse an existing request instead of sending duplicates
+        if (!ratesRequest) {
+            ratesRequest = (async () => {
+                const response = await fetch(
+                    'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd'
+                );
 
-        res.json({
-            ETH: data.ethereum.usd,
-            BNB: data.binancecoin.usd,
-            SOL: data.solana.usd,
-            updatedAt: new Date().toISOString()
-        });
+                if (!response.ok) {
+                    throw new Error(`CoinGecko HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                const prices = {
+                    ETH: data.ethereum?.usd,
+                    BNB: data.binancecoin?.usd,
+                    SOL: data.solana?.usd
+                };
+
+                if (Object.values(prices).some(
+                    price => typeof price !== 'number'
+                )) {
+                    throw new Error('Invalid price response');
+                }
+
+                ratesCache = prices;
+                ratesCacheAt = Date.now();
+
+                return prices;
+            })();
+        }
+
+        try {
+            const prices = await ratesRequest;
+
+            res.json({
+                ...prices,
+                updatedAt: new Date(ratesCacheAt).toISOString()
+            });
+
+        } finally {
+            ratesRequest = null;
+        }
 
     } catch (error) {
-        console.error('Rates error:', error);
+        console.error('Rates error:', error.message);
+
+        // If API fails, return previously cached prices
+        if (ratesCache) {
+            return res.json({
+                ...ratesCache,
+                updatedAt: new Date(ratesCacheAt).toISOString(),
+                stale: true
+            });
+        }
 
         res.status(503).json({
-            error: 'Could not load rates'
+            error: 'Rates temporarily unavailable'
         });
     }
 });
