@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-whales by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="images/logo28e0e.png?v=8">
+  <title>Copy Whales | Claude Ai trading bot</title>
+  <link rel="stylesheet" href="public/appc164.css?v=9">
+</head>
+<body>
+    <header class="app-header">
+        <div class="app-header-inner">
+            <a href="dashboard.html" class="app-logo-link" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+                <img src="images/logo8e0e.png?v=8" width="34" height="34" alt="Claude Ai" class="app-logo-img" style="border-radius:8px;">
+                <span class="app-logo-text">Claude Ai</span>
+            </a>
+            <nav class="app-nav">
+                <a href="dashboard.html" class="app-nav-link ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+                    Dashboard
+                </a>
+                <a href="buy-premium.html" class="app-nav-link ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" /></svg>
+                    Buy Premium
+                </a>
+                <a href="copy-trading.html" class="app-nav-link ">AI trading</a>
+                <a href="copy-whales.html" class="app-nav-link active">Copy Whales</a>
+                <a href="price-action.html" class="app-nav-link ">Price Action</a>
+                <a href="day-trading.html" class="app-nav-link ">Day Trading</a>
+            </nav>
+            <div class="user-menu">
+                <button class="user-btn" onclick="toggleUserDropdown()">
+                    Welcome! <span id="userName"></span>
+                    <div class="user-avatar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </div>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-info">
+                        <div class="dropdown-email"><a href="https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/" class="__cf_email__" data-cfemail="3c554a594849487c5b515d5550125f5351">[email&#160;protected]</a> <span class="user-id">(UD01024)</span></div>
+                        <div class="dropdown-balance">
+                            <span class="balance-label">TOKEN BALANCE</span>
+                            <span class="balance-amount">0.00 USDT</span>
+                        </div>
+                    </div>
+                    <a href="profile.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                        My Profile
+                    </a>
+                    <a href="deposit.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                        Deposit
+                    </a>
+                    <a href="withdraw.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 16 12 21 17 16" /><line x1="12" y1="21" x2="12" y2="9" /></svg>
+                        Withdraw
+                    </a>
+                    <a href="/api/logout" class="dropdown-item logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <div class="app-page">
+        <div class="app-container">
+            <div class="trading-layout">
+                <div class="trading-main">
+                    <div class="section-card">
+                        <h3 class="section-card-title">Copy Whales</h3>
+                        <div class="whale-filters">
+                            <label class="checkbox-label"><input type="checkbox" id="wInfluencers" checked> Influencers</label>
+                            <label class="checkbox-label"><input type="checkbox" id="wInsiders"> Insiders</label>
+                            <label class="checkbox-label"><input type="checkbox" id="wRugPull"> Rug Pull</label>
+                            <label class="checkbox-label"><input type="checkbox" id="wProfitable"> Profitable Traders</label>
+                        </div>
+                        <div class="whale-params">
+                            <div class="param-row">
+                                <label>Minimum trading days:</label>
+                                <input type="text" value="1-365" class="param-input" id="tradingDays">
+                            </div>
+                            <div class="param-row">
+                                <label>Minimum WinRate:</label>
+                                <input type="text" value="51-85" class="param-input" id="winRate">
+                            </div>
+                            <div class="param-row">
+                                <label>Token Type:</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="tokenType" value="all" checked> All Tokens</label>
+                                    <label><input type="radio" name="tokenType" value="meme"> MemeCoins</label>
+                                    <label><input type="radio" name="tokenType" value="nomeme"> No MemeCoins</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="trading-controls">
+                            <div class="amount-input-wrap">
+                                <input type="number" id="tradeAmount" placeholder="Enter usdt" step="0.01" min="1" class="amount-input" style="max-width:180px">
+                                <span class="amount-currency">₮</span>
+                            </div>
+                            <button class="btn-primary" id="startBtn" onclick="startWhaleTrading()">START</button>
+                        </div>
+                        <div id="tradeResult" class="trade-result" style="display:none"></div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="chart-header">
+                            <span class="section-card-title">Chart</span>
+                            <div class="chart-filters">
+                                <button class="chart-btn active">TOTAL ▾</button>
+                                <button class="chart-btn">YOUR ▾</button>
+                                <button class="chart-btn">1 DAY ▾</button>
+                            </div>
+                        </div>
+                        <canvas id="whaleChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="trading-side">
+                    <div class="section-card h-full">
+                        <h3 class="section-card-title">Trading History</h3>
+
+                        <p class="text-muted text-sm">No whale trades yet</p>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script src="../../cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+(async () => {
+          const data = await fetch('/sniperbot/api/chart-data?strategy=whales').then(r => r.json());
+          new Chart(document.getElementById('whaleChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: data.map(d => d.date.slice(5)),
+              datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => parseFloat(d.value) >= 0 ? '#22c55e' : '#ef4444'), borderRadius: 2 }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+          });
+})();
+
+async function startWhaleTrading() {
+          const amount = document.getElementById('tradeAmount').value;
+          const div = document.getElementById('tradeResult');
+          function showMsg(type, html) { div.innerHTML=`<div class="alert alert-${type}">${html}</div>`; div.style.display='block'; div.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+          if (!amount || parseFloat(amount) <= 0) return showMsg('error', 'Please enter a valid amount.');
+          document.getElementById('startBtn').disabled = true;
+          document.getElementById('startBtn').textContent = 'Analyzing...';
+          const res = await fetch('/sniperbot/api/start-trading', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ strategy: 'whales', amount })
+          }).then(r => r.json());
+          document.getElementById('startBtn').disabled = false;
+          document.getElementById('startBtn').textContent = 'START';
+          if (res.error === 'Insufficient balance') return showMsg('error', '💳 Insufficient balance. Please <a href="/sniperbot/deposit" style="color:#b91c1c;font-weight:700;text-decoration:underline">deposit funds</a> to start trading.');
+          if (res.error) return showMsg('error', res.error);
+          div.innerHTML = `<div class="alert alert-success">✅ ${res.trades.length} whale trades executed!</div>
+            <div class="result-trades">${res.trades.map(t => `<span class="${parseFloat(t.profitPct)>=0?'text-green':'text-red'}">${t.token} ${parseFloat(t.profitPct)>=0?'+':''}${t.profitPct}%</span>`).join('')}</div>`;
+          div.style.display='block';
+          setTimeout(() => location.reload(), 3000);
+}
+    </script>
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+          var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+          (function(){
+          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+          s1.async=true;
+          s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
+          s1.charset='UTF-8';
+          s1.setAttribute('crossorigin','*');
+          s0.parentNode.insertBefore(s1,s0);
+          })();
+    </script>
+    <!--End of Tawk.to Script-->
+
+    <script>
+            function toggleUserDropdown() {
+              document.getElementById('userDropdown').classList.toggle('show');
+            }
+            document.addEventListener('click', function(e) {
+              if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown').classList.remove('show');
+              }
+            });
+    </script>
+    <script>
+fetch('http://localhost:3000/api/me')
+.then(response => response.json())
+.then(user => {
+
+                            document.querySelectorAll('#userName').forEach(el => {
+                                el.textContent = user.name;
+                            });
+
+                            document.querySelectorAll('#userEmail').forEach(el => {
+                                el.textContent = user.email;
+                            });
+})
+.catch(error => console.error(error));
+    </script>
+</body>
+
+<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-whales by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+</html>
+

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-trading by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="images/logo28e0e.png?v=8">
+  <title>AI trading | Claude Ai trading bot</title>
+  <link rel="stylesheet" href="public/appc164.css?v=9">
+</head>
+<body>
+    <header class="app-header">
+        <div class="app-header-inner">
+            <a href="dashboard.html" class="app-logo-link" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+                <img src="images/logo8e0e.png?v=8" width="34" height="34" alt="Claude Ai" class="app-logo-img" style="border-radius:8px;">
+                <span class="app-logo-text">Claude Ai</span>
+            </a>
+            <nav class="app-nav">
+                <a href="dashboard.html" class="app-nav-link ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+                    Dashboard
+                </a>
+                <a href="buy-premium.html" class="app-nav-link ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" /></svg>
+                    Buy Premium
+                </a>
+                <a href="copy-trading.html" class="app-nav-link active">AI trading</a>
+                <a href="copy-whales.html" class="app-nav-link ">Copy Whales</a>
+                <a href="price-action.html" class="app-nav-link ">Price Action</a>
+                <a href="day-trading.html" class="app-nav-link ">Day Trading</a>
+            </nav>
+            <div class="user-menu">
+                <button class="user-btn" onclick="toggleUserDropdown()">
+                    Welcome! <span id="userName"></span>                    <div class="user-avatar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </div>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-info">
+                        <div class="dropdown-email"><a href="https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/" class="__cf_email__" data-cfemail="573e213223222317303a363e3b7934383a">[email&#160;protected]</a> <span class="user-id">(UD01024)</span></div>
+                        <div class="dropdown-balance">
+                            <span class="balance-label">TOKEN BALANCE</span>
+                            <span class="balance-amount">0.00 USDT</span>
+                        </div>
+                    </div>
+                    <a href="profile.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                        My Profile
+                    </a>
+                    <a href="deposit.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                        Deposit
+                    </a>
+                    <a href="withdraw.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 16 12 21 17 16" /><line x1="12" y1="21" x2="12" y2="9" /></svg>
+                        Withdraw
+                    </a>
+                    <a href="/api/logout" class="dropdown-item logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <div class="app-page">
+        <div class="app-container">
+            <div class="trading-layout">
+                <div class="trading-main">
+                    <div class="section-card" id="mainCard">
+                        <h3 class="section-card-title">AI trading</h3>
+
+                        <!-- Шаг 1: выбор блокчейна -->
+                        <div id="step1">
+                            <div class="blockchain-select">
+                                <span class="blockchain-label">Blockchain:</span>
+                                <span class="blockchain-icons">
+                                    <button type="button" class="bc-icon active" data-chain="ETH" title="Ethereum" onclick="selectChain('ETH', this)">⟠ ETH</button>
+                                    <button type="button" class="bc-icon" data-chain="SOL" title="Solana" onclick="selectChain('SOL', this)">◎ SOL</button>
+                                </span>
+                            </div>
+                            <button class="btn-primary" id="startAnalysisBtn" onclick="startAnalysis()" style="margin-top:14px;">START ANALYSIS</button>
+                        </div>
+
+                        <!-- Шаг 2: прогресс-бар -->
+                        <div id="step2" style="display:none; padding: 10px 0 6px;">
+                            <p class="analyzing-text" id="analyzingText">Analyzing wallets...</p>
+                            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                            <p class="analyzing-sub" id="analyzingSub">Scanning blockchain transactions...</p>
+                        </div>
+
+                        <!-- Шаг 3: таблица кошельков -->
+                        <div id="step3" style="display:none;">
+                            <div class="wallets-table-wrap">
+                                <table class="wallets-table">
+                                    <thead><tr><th>WALLETS:</th><th>ROI (%)</th><th>WINRATE (%)</th><th>PROFIT</th><th>TRADES</th><th>DAYS</th></tr></thead>
+                                    <tbody id="walletsTbody"></tbody>
+                                </table>
+                            </div>
+                            <div class="wallets-controls">
+                                <div class="radio-group">
+                                    <label><input type="radio" name="tokenType" value="all" checked> All Tokens</label>
+                                    <label><input type="radio" name="tokenType" value="meme"> MemeCoins</label>
+                                    <label><input type="radio" name="tokenType" value="nomeme"> No MemeCoins</label>
+                                    <label><input type="checkbox" id="privateRpc"> Private RPC</label>
+                                </div>
+                                <div class="wallets-start-row">
+                                    <div class="amount-input-wrap" style="flex:0 0 auto; width:160px;">
+                                        <span style="padding:0 10px; color:var(--muted);">₮</span>
+                                        <input type="number" id="tradeAmount" placeholder="Enter usdt" step="0.01" min="1" class="amount-input">
+                                    </div>
+                                    <button class="btn-primary" id="startTradeBtn" onclick="startLiveTrading()">START</button>
+                                </div>
+                            </div>
+                            <div id="tradeResult" class="trade-result" style="display:none"></div>
+                        </div>
+
+                        <!-- Шаг 4: Живой терминал -->
+                        <div id="step4" style="display:none;">
+                            <div class="live-trading-header">
+                                <span class="live-trading-label">Live Trading...</span>
+                                <button class="live-stop-btn" id="stopBtn" onclick="stopTrading()">STOP</button>
+                            </div>
+                            <div class="live-terminal" id="liveTerminal"></div>
+                            <div class="live-profit-bar">
+                                Profit <span id="liveProfitPct" class="live-profit-num">0%</span>
+                                <span class="live-timer" id="liveTimer"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="chart-header">
+                            <span class="section-card-title">Chart</span>
+                            <div class="chart-filters">
+                                <button class="chart-btn active" onclick="loadChart(this)">TOTAL ▾</button>
+                                <button class="chart-btn" onclick="loadChart(this)">YOUR ▾</button>
+                                <button class="chart-btn" onclick="loadChart(this)">1 DAY ▾</button>
+                            </div>
+                        </div>
+                        <canvas id="tradeChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <!-- Trading History sidebar -->
+                <div class="trading-side">
+                    <div class="section-card h-full">
+                        <h3 class="section-card-title">Trading History</h3>
+                        <div id="historyPanel">
+
+                            <p class="text-muted text-sm">No trades yet. Start trading to see results here.</p>
+
+                        </div>
+                        <div id="historySummary" style="display:none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script src="../../cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+/* ── Chart ── */
+let chart;
+async function loadChart(btn) {
+          if (btn) { document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+          const data = await fetch('/sniperbot/api/chart-data?strategy=copy').then(r => r.json());
+          const ctx = document.getElementById('tradeChart').getContext('2d');
+          if (chart) chart.destroy();
+          chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: data.map(d => d.date.slice(5)),
+              datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => d.value >= 0 ? '#22c55e' : '#ef4444'), borderRadius: 2 }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+          });
+}
+loadChart(null);
+
+/* ── Chain select ── */
+let selectedChain = 'ETH';
+const CHAIN = {
+          ETH: {
+            unit: 'ETH',
+            scan: 'Scanning Ethereum mempool & Uniswap flows...',
+            amtMin: 0.01,
+            amtMax: 0.12,
+            amtDec: 3
+          },
+          SOL: {
+            unit: 'SOL',
+            scan: 'Scanning Solana transactions...',
+            amtMin: 0.1,
+            amtMax: 0.35,
+            amtDec: 2
+          }
+};
+function selectChain(chain, btn) {
+          selectedChain = chain;
+          document.querySelectorAll('.bc-icon').forEach(el => el.classList.remove('active'));
+          if (btn) btn.classList.add('active');
+}
+
+/* ── Wallet generator ── */
+const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const HEX = '0123456789abcdef';
+function randSolWallet() {
+          let s = '';
+          for (let i = 0; i < 44; i++) s += BASE58[Math.floor(Math.random() * BASE58.length)];
+          return s;
+}
+function randEthWallet() {
+          let s = '0x';
+          for (let i = 0; i < 40; i++) s += HEX[Math.floor(Math.random() * HEX.length)];
+          return s;
+}
+function randWallet() {
+          return selectedChain === 'ETH' ? randEthWallet() : randSolWallet();
+}
+function shortWallet(w) {
+          if (!w) return '';
+          if (String(w).startsWith('0x')) return w.slice(0, 6) + '...' + w.slice(-4);
+          return w.slice(0, 7) + '...' + w.slice(-4);
+}
+function randBetween(a, b, d = 1) {
+          return parseFloat((Math.random() * (b - a) + a).toFixed(d));
+}
+function fmtMoney(n) {
+          return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function generateWallets(count = 50) {
+          return Array.from({ length: count }, () => ({
+            wallet: randWallet(),
+            roi: randBetween(100, 450, 1),
+            winrate: randBetween(55, 97, 1),
+            profit: randBetween(5000, 200000, 2),
+            trades: Math.floor(randBetween(10, 300, 0)),
+            days: Math.floor(randBetween(7, 60, 0))
+          })).sort((a, b) => b.roi - a.roi);
+}
+
+/* ── Analysis ── */
+function analysisSteps() {
+          const cfg = CHAIN[selectedChain] || CHAIN.ETH;
+          return [
+            cfg.scan,
+            'Filtering profitable wallets...',
+            'Calculating ROI and winrate...',
+            'Sorting by performance...',
+            'Building wallet database...',
+            'Almost done...'
+          ];
+}
+function startAnalysis() {
+          document.getElementById('step1').style.display = 'none';
+          document.getElementById('step2').style.display = 'block';
+          const fill = document.getElementById('progressFill');
+          const sub = document.getElementById('analyzingSub');
+          const steps = analysisSteps();
+          let pct = 0;
+          let stepIdx = 0;
+          sub.textContent = steps[0];
+          const iv = setInterval(() => {
+            pct += randBetween(0.8, 2.5, 1);
+            if (pct > 100) pct = 100;
+            fill.style.width = pct + '%';
+            const ns = Math.min(Math.floor(pct / (100 / steps.length)), steps.length - 1);
+            if (ns !== stepIdx) {
+              stepIdx = ns;
+              sub.textContent = steps[stepIdx];
+            }
+            if (pct >= 100) {
+              clearInterval(iv);
+              document.getElementById('analyzingText').textContent = 'Analysis complete!';
+              sub.textContent = 'Found profitable ' + (selectedChain === 'ETH' ? 'Ethereum' : 'Solana') + ' wallets ✓';
+              setTimeout(showWallets, 600);
+            }
+          }, 60);
+}
+function showWallets() {
+          document.getElementById('step2').style.display = 'none';
+          document.getElementById('step3').style.display = 'block';
+          const wallets = generateWallets(50);
+          const tbody = document.getElementById('walletsTbody');
+          tbody.innerHTML = '';
+          wallets.forEach(w => {
+            const tr = document.createElement('tr');
+            tr.innerHTML =
+              `<td class="wallet-addr">${shortWallet(w.wallet)}</td>` +
+              `<td class="text-green">${w.roi}%</td>` +
+              `<td>${w.winrate}%</td>` +
+              `<td>${fmtMoney(w.profit)}</td>` +
+              `<td>${w.trades}</td>` +
+              `<td>${w.days}</td>`;
+            tbody.appendChild(tr);
+          });
+}
+
+/* ── Token data for live terminal ── */
+const TOKEN_LIST_SOL = [
+          ['Ape Fam', 'LUMA'], ['Giga Neko', 'LUMA'], ['Meta Shadow', 'JAIL GSCF'], ['Lion Jail', 'COCO'],
+          ['Easter DAO', 'JAIL GSCF'], ['Sniper Samurai', 'KITO'], ['Judge Doge', 'SOL'], ['Moon Cats', 'MEOW'],
+          ['Degen Apes', 'DAPE'], ['Silly Dragons', 'DRAG'], ['Okay Bears', 'OKAY'], ['DeGods', 'DGOD'],
+          ['Famous Fox', 'FFOX'], ['Aurory', 'AURY'], ['Pesky Penguins', 'PESKY'], ['Solana Monkey', 'SMB'],
+          ['Thugbirdz', 'THUG'], ['Shadowy Coder', 'SHDW'], ['Taiyo Pilots', 'TAIYO'], ['Claynosaurz', 'CLAY'],
+          ['Frogana', 'FROG'], ['Solana Slugs', 'SLUG'], ['Blocksmith Labs', 'FORGE'], ['Sugarheads', 'SUGAR'],
+          ['y00ts', 'Y00T'], ['abc', 'ABC'], ['MadLads', 'MAD'], ['Retardio', 'TARDO'], ['Kanpai Pandas', 'KP']
+];
+const TOKEN_LIST_ETH = [
+          ['Pepe', 'PEPE'], ['Shiba Inu', 'SHIB'], ['Floki', 'FLOKI'], ['Bonk ETH', 'BONK'],
+          ['Turbo', 'TURBO'], ['Mog Coin', 'MOG'], ['Neiro', 'NEIRO'], ['Brett', 'BRETT'],
+          ['Andy', 'ANDY'], ['Toshi', 'TOSHI'], ['Apu Apustaja', 'APU'], ['Gizmo', 'GIZMO'],
+          ['Meme', 'MEME'], ['Baby Doge', 'BABYDOGE'], ['Wojak', 'WOJAK'], ['Milady', 'MILADY'],
+          ['Unibot', 'UNIBOT'], ['Banana Gun', 'BANANA'], ['Maestro Bot', 'MAESTRO'], ['Higher', 'HIGHER'],
+          ['Degen', 'DEGEN'], ['Normie', 'NORMIE'], ['Tybg', 'TYBG'], ['Keycat', 'KEYCAT'],
+          ['Skibidi', 'SKIBIDI'], ['Ponke ETH', 'PONKE'], ['Based Pepe', 'PEPE'], ['Chad', 'CHAD']
+];
+function tokenList() {
+          return selectedChain === 'ETH' ? TOKEN_LIST_ETH : TOKEN_LIST_SOL;
+}
+
+let liveInterval = null;
+let liveTimer = null;
+let tradingActive = false;
+let liveWins = 0, liveLosses = 0, liveProfitTotal = 0, liveProfitPct = 0;
+let tradeAmount = 0;
+const DURATION_MS = 15 * 60 * 1000;
+
+async function startLiveTrading() {
+          const amt = parseFloat(document.getElementById('tradeAmount').value);
+          if (!amt || amt <= 0) {
+            const d = document.getElementById('tradeResult');
+            d.innerHTML = '<div class="alert alert-error">Please enter a valid amount.</div>';
+            d.style.display = 'block';
+            return;
+          }
+
+          const balRes = await fetch('/sniperbot/api/balance').then(r => r.json());
+          if (parseFloat(balRes.balance) < amt) {
+            const d = document.getElementById('tradeResult');
+            d.innerHTML = '<div class="alert alert-error">💳 Insufficient balance. Please <a href="/sniperbot/deposit" style="color:#b91c1c;font-weight:700;text-decoration:underline">deposit funds</a> to start trading.</div>';
+            d.style.display = 'block';
+            return;
+          }
+
+          tradeAmount = amt;
+          liveWins = 0;
+          liveLosses = 0;
+          liveProfitTotal = 0;
+          liveProfitPct = 0;
+          tradingActive = true;
+          const hourlyTarget = randBetween(30, 50, 2);
+          const tradesPerHour = 420;
+          const ev = hourlyTarget / tradesPerHour;
+          const cfg = CHAIN[selectedChain] || CHAIN.ETH;
+          const tokens = tokenList();
+
+          document.getElementById('step3').style.display = 'none';
+          document.getElementById('step4').style.display = 'block';
+          document.getElementById('liveTerminal').innerHTML = '';
+          document.getElementById('liveProfitPct').textContent = '0%';
+          document.getElementById('historyPanel').style.display = 'none';
+          document.getElementById('historySummary').style.display = 'none';
+
+          let elapsed = 0;
+          liveTimer = setInterval(() => {
+            elapsed += 1000;
+            const left = DURATION_MS - elapsed;
+            if (left <= 0) { stopTrading(); return; }
+            const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+            document.getElementById('liveTimer').textContent = `${m}:${String(s).padStart(2, '0')} left`;
+          }, 1000);
+
+          function spawnTrade() {
+            if (!tradingActive) return;
+            const [name, sym] = tokens[Math.floor(Math.random() * tokens.length)];
+            const wallet = shortWallet(randWallet());
+            const isWin = Math.random() < 0.78;
+            const pct = isWin
+              ? randBetween(Math.max(0.35, ev * 8), Math.max(1.2, ev * 28), 2)
+              : -randBetween(0.2, 0.9, 2);
+            const coinAmt = randBetween(cfg.amtMin, cfg.amtMax, cfg.amtDec);
+            const profitUSD = tradeAmount * pct / 100;
+
+            if (isWin) liveWins++; else liveLosses++;
+            liveProfitTotal += profitUSD;
+            liveProfitPct = (liveProfitTotal / tradeAmount * 100);
+
+            appendTerminalRow(name, sym, wallet, coinAmt, cfg.unit, pct, isWin);
+            document.getElementById('liveProfitPct').textContent =
+              (liveProfitPct >= 0 ? '+' : '') + liveProfitPct.toFixed(2) + '%';
+            document.getElementById('liveProfitPct').style.color = liveProfitPct >= 0 ? '#22c55e' : '#ef4444';
+
+            // 2.5–7.5 sec between trades (was 70–130 sec — felt frozen)
+            const delay = Math.floor(Math.random() * 5000) + 2500;
+            if (tradingActive) liveInterval = setTimeout(spawnTrade, delay);
+          }
+          liveInterval = setTimeout(spawnTrade, 800);
+}
+
+function appendTerminalRow(name, sym, wallet, coinAmt, unit, pct, isWin) {
+          const term = document.getElementById('liveTerminal');
+          const row = document.createElement('div');
+          row.className = 'terminal-row terminal-row-new';
+          const resultClass = isWin ? 'term-win' : 'term-loss';
+          const resultText = isWin ? `WIN +${pct}%` : `Loss ${pct}%`;
+          row.innerHTML = `
+            <span class="term-token">${name} <span class="term-sym">(${sym})</span></span>
+            <span class="term-wallet">${wallet}</span>
+            <span class="term-rug">No Rug</span>
+            <span class="term-result">SELL: ${coinAmt} ${unit} <span class="${resultClass}">(${resultText})</span></span>
+          `;
+          term.appendChild(row);
+          while (term.children.length > 40) term.removeChild(term.firstChild);
+          term.scrollTop = term.scrollHeight;
+          setTimeout(() => row.classList.remove('terminal-row-new'), 400);
+}
+
+function stopTrading() {
+          tradingActive = false;
+          clearTimeout(liveInterval);
+          clearInterval(liveTimer);
+
+          document.getElementById('stopBtn').disabled = true;
+          document.getElementById('stopBtn').textContent = 'Stopped';
+          document.getElementById('liveTimer').textContent = 'Completed';
+
+          sessionStorage.setItem('lastSession', JSON.stringify({
+            wins: liveWins, losses: liveLosses, profit: liveProfitTotal
+          }));
+
+          fetch('/sniperbot/api/save-session', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ strategy: 'copy', amount: tradeAmount, wins: liveWins, losses: liveLosses, profitUSD: liveProfitTotal })
+          });
+
+          showSessionSummary(liveWins, liveLosses, liveProfitTotal);
+
+          setTimeout(() => location.reload(), 5000);
+}
+
+function showSessionSummary(wins, losses, profit) {
+          const profitNum = parseFloat(profit);
+          document.getElementById('historyPanel').style.display = 'none';
+          document.getElementById('historySummary').style.display = 'block';
+          document.getElementById('historySummary').innerHTML = `
+            <div class="history-summary-box">
+              <span class="hs-icon">₮</span>
+              <span class="hs-text">
+                Win: <strong>${wins}</strong> · Loss: <strong>${losses}</strong> ·
+                Profit: <strong class="${profitNum >= 0 ? 'text-green' : 'text-red'}">${profitNum.toFixed(2)}</strong>
+              </span>
+            </div>
+          `;
+}
+
+(function checkLastSession() {
+          const raw = sessionStorage.getItem('lastSession');
+          if (!raw) return;
+          try {
+            const s = JSON.parse(raw);
+            sessionStorage.removeItem('lastSession');
+            showSessionSummary(s.wins, s.losses, s.profit);
+          } catch (e) {}
+})();
+    </script>
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+          var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+          (function(){
+          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+          s1.async=true;
+          s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
+          s1.charset='UTF-8';
+          s1.setAttribute('crossorigin','*');
+          s0.parentNode.insertBefore(s1,s0);
+          })();
+    </script>
+    <!--End of Tawk.to Script-->
+
+    <script>
+            function toggleUserDropdown() {
+              document.getElementById('userDropdown').classList.toggle('show');
+            }
+            document.addEventListener('click', function(e) {
+              if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown').classList.remove('show');
+              }
+            });
+    </script>
+    <script>
+fetch('http://localhost:3000/api/me')
+.then(response => response.json())
+.then(user => {
+
+                    document.querySelectorAll('#userName').forEach(el => {
+                        el.textContent = user.name;
+                    });
+
+                    document.querySelectorAll('#userEmail').forEach(el => {
+                        el.textContent = user.email;
+                    });
+})
+.catch(error => console.error(error));
+    </script>
+</body>
+
+<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-trading by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+</html>
+

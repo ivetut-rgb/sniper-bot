@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<!-- Mirrored from https://claudeaibot.net/sniperbot/withdraw by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="images/logo28e0e.png?v=8">
+  <title>Withdraw | Claude Ai trading bot</title>
+  <link rel="stylesheet" href="public/appc164.css?v=9">
+</head>
+<body>
+    <header class="app-header">
+        <div class="app-header-inner">
+            <a href="dashboard.html" class="app-logo-link" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+                <img src="images/logo8e0e.png?v=8" width="34" height="34" alt="Claude Ai" class="app-logo-img" style="border-radius:8px;">
+                <span class="app-logo-text">Claude Ai</span>
+            </a>
+            <nav class="app-nav">
+                <a href="dashboard.html" class="app-nav-link ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+                    Dashboard
+                </a>
+                <a href="buy-premium.html" class="app-nav-link ">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" /><path d="M12 8v4l3 3" /></svg>
+                    Buy Premium
+                </a>
+                <a href="copy-trading.html" class="app-nav-link ">AI trading</a>
+                <a href="copy-whales.html" class="app-nav-link ">Copy Whales</a>
+                <a href="price-action.html" class="app-nav-link ">Price Action</a>
+                <a href="day-trading.html" class="app-nav-link ">Day Trading</a>
+            </nav>
+            <div class="user-menu">
+                <button class="user-btn" onclick="toggleUserDropdown()">
+                    Welcome! <span id="userName"></span>
+                    <div class="user-avatar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </div>
+                </button>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-info">
+                        <div class="dropdown-email"><a href="https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/" class="__cf_email__" data-cfemail="056c7360717071456268646c692b666a68">[email&#160;protected]</a> <span class="user-id">(UD01024)</span></div>
+                        <div class="dropdown-balance">
+                            <span class="balance-label">TOKEN BALANCE</span>
+                            <span class="balance-amount">0.00 USDT</span>
+                        </div>
+                    </div>
+                    <a href="profile.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                        My Profile
+                    </a>
+                    <a href="deposit.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                        Deposit
+                    </a>
+                    <a href="withdraw.html" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 16 12 21 17 16" /><line x1="12" y1="21" x2="12" y2="9" /></svg>
+                        Withdraw
+                    </a>
+                    <a href="/api/logout" class="dropdown-item logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <div class="app-page">
+        <div class="app-container narrow">
+
+
+            <!-- ── Форма вывода ── -->
+            <div class="wallet-card">
+                <h2 class="wallet-title">Withdraw Funds</h2>
+                <p class="wallet-subtitle">Withdrawal timing 2–10 minutes</p>
+
+
+
+                <div class="balance-info">
+                    <span>Available Balance:</span>
+                    <strong>0.00 USDT</strong>
+                </div>
+
+                <form action="https://claudeaibot.net/sniperbot/withdraw" method="POST" id="withdrawForm">
+
+                    <!-- Шаг 1: выбор монеты -->
+                    <div class="wd-step-label">1. Choose currency</div>
+                    <div class="currency-grid">
+                        <div class="currency-option" data-currency="ETH" onclick="selectCurrency('ETH',this)">
+                            <span class="currency-icon">⟠</span> ETH
+                            <span class="currency-min">Min: 0.00444</span>
+                        </div>
+                        <div class="currency-option" data-currency="BNB" onclick="selectCurrency('BNB',this)">
+                            <span class="currency-icon">◈</span> BNB
+                            <span class="currency-min">Min: 0.0149</span>
+                        </div>
+                        <div class="currency-option selected" data-currency="USDT" onclick="selectCurrency('USDT',this)">
+                            <span class="currency-icon">₮</span> USDT
+                            <span class="currency-min">Min: 10.00</span>
+                            <span class="currency-dot"></span>
+                        </div>
+                        <div class="currency-option" data-currency="SOL" onclick="selectCurrency('SOL',this)">
+                            <span class="currency-icon">◎</span> SOL
+                            <span class="currency-min">Min: 0.1100</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="currency" id="selectedCurrency" value="USDT">
+
+                    <!-- Шаг 2: кошелёк -->
+                    <div class="wd-step-label mt-2">2. Enter wallet address</div>
+                    <div class="wd-wallet-wrap">
+                        <input type="text" name="wallet" id="walletAddress"
+                               placeholder="Paste your wallet address here..."
+                               class="wd-wallet-input" required autocomplete="off">
+                        <span class="wd-wallet-net" id="walletNet">TRC20</span>
+                    </div>
+                    <p class="usdt-note" id="networkNote">⚠ USDT TRC20 ONLY</p>
+
+                    <!-- Шаг 3: сумма -->
+                    <div class="wd-step-label mt-2">3. Enter amount</div>
+                    <p class="amount-desc">
+                        Available: <strong id="availBal">0.00 USDT</strong>
+                        <button type="button" class="wd-max-btn" onclick="setMax()">MAX</button>
+                    </p>
+                    <div class="amount-input-wrap">
+                        <input type="number" name="amount" id="amountInput" placeholder="0.00" step="0.01" min="10"
+                               max="0" class="amount-input" required oninput="updateCalc()">
+                        <span class="amount-currency" id="amountCur">₮ USDT</span>
+                    </div>
+                    <div id="amountError" class="wd-amount-error" style="display:none"></div>
+
+                    <!-- Калькулятор конвертации -->
+                    <div class="wd-calc" id="wdCalc" style="display:none">
+                        <div class="wd-calc-header">
+                            <span>Conversion estimate</span>
+                            <span id="rateBadge" style="font-size:11px;color:#f59e0b">● Loading...</span>
+                        </div>
+                        <div class="wd-calc-row">
+                            <span>You send</span>
+                            <strong id="calcSend">0.00 USDT</strong>
+                        </div>
+                        <div class="wd-calc-row">
+                            <span>You receive (~)</span>
+                            <strong id="calcReceive" class="text-green">0.00 USDT</strong>
+                        </div>
+                        <div class="wd-calc-row">
+                            <span>Network fee</span>
+                            <strong class="text-muted" id="calcFee">~1.00 USDT</strong>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="submitWithdraw()" class="btn-primary full-width mt-2" id="submitBtn">
+                        Make Withdraw
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 16 12 21 17 16" />
+                            <line x1="12" y1="21" x2="12" y2="9" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+
+            <!-- История выводов -->
+
+
+        </div>
+    </div>
+
+    <script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script>
+const NETWORK_LABELS = { ETH: 'ERC20', BNB: 'BEP20', USDT: 'TRC20', SOL: 'SOL' };
+const NETWORK_NOTES  = { ETH: '⚠ ETH ERC20 ONLY', BNB: '⚠ BNB BEP20 ONLY', USDT: '⚠ USDT TRC20 ONLY', SOL: '⚠ Solana Network ONLY' };
+const FEES           = { ETH: 2.5, BNB: 0.8, USDT: 1.0, SOL: 0.5 };
+// Курсы CoinMarketCap в USDT, обновление каждые 2 минуты
+let RATES = { ETH: 2500, BNB: 600, USDT: 1, SOL: 145 };
+
+const userBalance = 0;
+let selectedCur = 'USDT';
+
+async function loadRates() {
+          try {
+            const data = await fetch('/sniperbot/api/rates').then(r => r.json());
+            RATES.ETH = data.ETH || RATES.ETH;
+            RATES.BNB = data.BNB || RATES.BNB;
+            RATES.SOL = data.SOL || RATES.SOL;
+            // Обновляем калькулятор если уже введена сумма
+            updateCalc();
+            // Показываем значок что курс актуальный
+            const badge = document.getElementById('rateBadge');
+            if (badge) {
+              badge.textContent = '● Live';
+              badge.style.color = '#22c55e';
+            }
+          } catch(e) {
+            const badge = document.getElementById('rateBadge');
+            if (badge) { badge.textContent = '● Cached'; badge.style.color = '#f59e0b'; }
+          }
+}
+loadRates();
+setInterval(loadRates, 2 * 60 * 1000);
+
+function selectCurrency(cur, el) {
+          document.querySelectorAll('.currency-option').forEach(e => e.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedCur = cur;
+          document.getElementById('selectedCurrency').value = cur;
+          document.getElementById('walletNet').textContent   = NETWORK_LABELS[cur] || cur;
+          document.getElementById('networkNote').textContent = NETWORK_NOTES[cur] || '';
+          document.getElementById('amountCur').textContent   = '₮ USDT';
+          updateCalc();
+}
+
+function setMax() {
+          document.getElementById('amountInput').value = userBalance.toFixed(2);
+          updateCalc();
+}
+
+function updateCalc() {
+          const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+          const errEl = document.getElementById('amountError');
+          const calcEl = document.getElementById('wdCalc');
+
+          // Проверяем баланс
+          if (amt > 0 && amt > userBalance) {
+            errEl.textContent = '⚠ Insufficient balance. Max: ' + userBalance.toFixed(2) + ' USDT';
+            errEl.style.display = 'block';
+            calcEl.style.display = 'none';
+            return;
+          }
+          errEl.style.display = 'none';
+
+          if (amt <= 0) { calcEl.style.display = 'none'; return; }
+
+          const fee     = FEES[selectedCur] || 1;
+          const net     = Math.max(0, amt - fee);
+          const rate    = RATES[selectedCur] || 1;
+          const receive = selectedCur === 'USDT' ? net.toFixed(2) + ' USDT' : (net / rate).toFixed(6) + ' ' + selectedCur;
+
+          document.getElementById('calcSend').textContent    = amt.toFixed(2) + ' USDT';
+          document.getElementById('calcReceive').textContent = receive;
+          document.getElementById('calcFee').textContent     = '~' + fee.toFixed(2) + ' USDT';
+          calcEl.style.display = 'block';
+}
+
+function submitWithdraw() {
+          const amt    = parseFloat(document.getElementById('amountInput').value) || 0;
+          const wallet = document.getElementById('walletAddress').value.trim();
+          const errEl  = document.getElementById('amountError');
+
+          if (!wallet || wallet.length < 10) {
+            alert('Please enter a valid wallet address.'); return;
+          }
+          if (amt < 10) {
+            errEl.textContent = '⚠ Minimum withdrawal is 10 USDT';
+            errEl.style.display = 'block'; return;
+          }
+          if (amt > userBalance) {
+            errEl.textContent = '⚠ Insufficient balance. Max: ' + userBalance.toFixed(2) + ' USDT';
+            errEl.style.display = 'block'; return;
+          }
+          document.getElementById('withdrawForm').submit();
+}
+    </script>
+
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+          var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+          (function(){
+          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+          s1.async=true;
+          s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
+          s1.charset='UTF-8';
+          s1.setAttribute('crossorigin','*');
+          s0.parentNode.insertBefore(s1,s0);
+          })();
+    </script>
+    <!--End of Tawk.to Script-->
+
+    <script>
+            function toggleUserDropdown() {
+              document.getElementById('userDropdown').classList.toggle('show');
+            }
+            document.addEventListener('click', function(e) {
+              if (!e.target.closest('.user-menu')) {
+                document.getElementById('userDropdown').classList.remove('show');
+              }
+            });
+    </script>
+    <script>
+fetch('http://localhost:3000/api/me')
+.then(response => response.json())
+.then(user => {
+
+                                    document.querySelectorAll('#userName').forEach(el => {
+                                        el.textContent = user.name;
+                                    });
+
+                                    document.querySelectorAll('#userEmail').forEach(el => {
+                                        el.textContent = user.email;
+                                    });
+})
+.catch(error => console.error(error));
+    </script>
+</body>
+
+<!-- Mirrored from https://claudeaibot.net/sniperbot/withdraw by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+</html>
+
