@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 
-
+<!-- Mirrored from https://claudeaibot.net/sniperbot/profile by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
+<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
                          <head>
                              <meta charset="UTF-8">
                              <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -42,10 +43,8 @@
                                          </button>
                                          <div class="user-dropdown" id="userDropdown">
                                              <div class="dropdown-info">
-                                                 <div class="dropdown-email">
-                                                     <span id="userEmail"></span>
-                                                     <span class="user-id">(UD01024)</span>
-                                                 </div>                        <div class="dropdown-balance">
+                                                 <div class="dropdown-email"><a href="https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/" class="__cf_email__" data-cfemail="9af3ecffeeefeedafdf7fbf3f6b4f9f5f7">[email&#160;protected]</a> <span class="user-id">(UD01024)</span></div>
+                                                 <div class="dropdown-balance">
                                                      <span class="balance-label">TOKEN BALANCE</span>
                                                      <span class="balance-amount">0.00 USDT</span>
                                                  </div>
@@ -85,9 +84,7 @@
                                              </div>
                                              <div class="profile-details">
                                                  <div class="profile-id">ID: UD01024</div>
-                                                 <div class="profile-email">
-                                                     <span id="userEmail"></span>
-</div>
+                                                 <div class="profile-email"><a href="https://developers.cloudflare.com/waf/tools/scrape-shield/email-address-obfuscation/" class="__cf_email__" data-cfemail="771e011203020337101a161e1b5914181a">[email&#160;protected]</a></div>
                                                  <div class="profile-balance">Balance: <strong>0.00 USDT</strong></div>
 
                                                  <div class="profile-plan">Plan: <span class="badge ">Free</span></div>
@@ -129,38 +126,35 @@
                              </div>
 
                              <!--Start of Tawk.to Script-->
+                             <script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
                              <script type="text/javascript">
-var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-(function(){
-var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-s1.async=true;
-s1.src='https://embed.tawk.to/6b15c66dfd89663d0ad6b1a6/1k96gu7rc';
-s1.charset='UTF-8';
-s1.setAttribute('crossorigin','*');
-s0.parentNode.insertBefore(s1,s0);
-})();
+                                                   var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+                                                   (function(){
+                                                   var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+                                                   s1.async=true;
+                                                   s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
+                                                   s1.charset='UTF-8';
+                                                   s1.setAttribute('crossorigin','*');
+                                                   s0.parentNode.insertBefore(s1,s0);
+                                                   })();
                              </script>
                              <!--End of Tawk.to Script-->
 
                              <script>
-                                                                                                                                                        function toggleUserDropdown() {
-                                                                                                                                                          document.getElementById('userDropdown').classList.toggle('show');
-                                                                                                                                                        }
-                                                                                                                                                        document.addEventListener('click', function(e) {
-                                                                                                                                                          if (!e.target.closest('.user-menu')) {
-                                                                                                                                                            document.getElementById('userDropdown').classList.remove('show');
-                                                                                                                                                          }
-                                                                                                                                                        });
+                                                     function toggleUserDropdown() {
+                                                       document.getElementById('userDropdown').classList.toggle('show');
+                                                     }
+                                                     document.addEventListener('click', function(e) {
+                                                       if (!e.target.closest('.user-menu')) {
+                                                         document.getElementById('userDropdown').classList.remove('show');
+                                                       }
+                                                     });
                              </script>
                              <script>
-fetch('/api/me')
-.then(response => {
-                                                                                     if (!response.ok) {
-                                                                                         throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
-                                                                                     }
-                                                                                     return response.json();
-})
+fetch('http://localhost:3000/api/me')
+.then(response => response.json())
 .then(user => {
+
                                                                                      document.querySelectorAll('#userName').forEach(el => {
                                                                                          el.textContent = user.name;
                                                                                      });
@@ -169,78 +163,86 @@ fetch('/api/me')
                                                                                          el.textContent = user.email;
                                                                                      });
 })
-.catch(error => console.error('User loading error:', error));
+.catch(error => console.error(error));
                              </script>
 
-                            
+                             <script>
+fetch('/api/me')
+                                             .then(response => response.json())
+                                             .then(user => {
+                                                 document.getElementById('name').value = user.name || '';
+                                             })
+                                             .catch(error => console.error('User loading error:', error));
+                             </script>
 
                              <script>
 async function loadTransactionHistory() {
-                                                                                                                                        const tbody = document.getElementById('transactionHistory');
+                                     const tbody = document.getElementById('transactionHistory');
 
-                                                                                                                                        try {
-                                                                                                                                            const response = await fetch('/api/deposits');
+                                     try {
+                                         const response = await fetch('/api/deposits');
 
-                                                                                                                                            if (!response.ok) {
-                                                                                                                                                throw new Error('Failed to load transactions');
-                                                                                                                                            }
+                                         if (!response.ok) {
+                                             throw new Error('Failed to load transactions');
+                                         }
 
-                                                                                                                                            const deposits = await response.json();
+                                         const deposits = await response.json();
 
-                                                                                                                                            tbody.innerHTML = '';
+                                         tbody.innerHTML = '';
 
-                                                                                                                                            if (deposits.length === 0) {
-                                                                                                                                                tbody.innerHTML = `
-                                                                                                                                                    <tr>
-                                                                                                                                                        <td colspan="5">No transactions yet.</td>
-                                                                                                                                                    </tr>
-                                                                                                                                                `;
-                                                                                                                                                return;
-                                                                                                                                            }
+                                         if (deposits.length === 0) {
+                                             tbody.innerHTML = `
+                                                 <tr>
+                                                     <td colspan="5">No transactions yet.</td>
+                                                 </tr>
+                                             `;
+                                             return;
+                                         }
 
-                                                                                                                                            deposits.forEach(deposit => {
-                                                                                                                                                const tr = document.createElement('tr');
+                                         deposits.forEach(deposit => {
+                                             const tr = document.createElement('tr');
 
-                                                                                                                                                const type = document.createElement('td');
-                                                                                                                                                const typeBadge = document.createElement('span');
-                                                                                                                                                typeBadge.className = 'type-badge type-deposit';
-                                                                                                                                                typeBadge.textContent = 'deposit';
-                                                                                                                                                type.appendChild(typeBadge);
+                                             const type = document.createElement('td');
+                                             const typeBadge = document.createElement('span');
+                                             typeBadge.className = 'type-badge type-deposit';
+                                             typeBadge.textContent = 'deposit';
+                                             type.appendChild(typeBadge);
 
-                                                                                                                                                const currency = document.createElement('td');
-                                                                                                                                                currency.textContent = deposit.currency;
+                                             const currency = document.createElement('td');
+                                             currency.textContent = deposit.currency;
 
-                                                                                                                                                const amount = document.createElement('td');
-                                                                                                                                                amount.textContent = Number(deposit.amount).toFixed(2);
+                                             const amount = document.createElement('td');
+                                             amount.textContent = Number(deposit.amount).toFixed(2);
 
-                                                                                                                                                const statusCell = document.createElement('td');
-                                                                                                                                                const statusBadge = document.createElement('span');
-                                                                                                                                                statusBadge.className = 'status-badge status-' + deposit.status;
-                                                                                                                                                statusBadge.textContent = deposit.status;
-                                                                                                                                                statusCell.appendChild(statusBadge);
+                                             const statusCell = document.createElement('td');
+                                             const statusBadge = document.createElement('span');
+                                             statusBadge.className = 'status-badge status-' + deposit.status;
+                                             statusBadge.textContent = deposit.status;
+                                             statusCell.appendChild(statusBadge);
 
-                                                                                                                                                const date = document.createElement('td');
-                                                                                                                                                date.className = 'text-muted';
-                                                                                                                                                date.textContent = new Date(deposit.created_at)
-                                                                                                                                                    .toLocaleDateString('en-US');
+                                             const date = document.createElement('td');
+                                             date.className = 'text-muted';
+                                             date.textContent = new Date(deposit.created_at)
+                                                 .toLocaleDateString('en-US');
 
-                                                                                                                                                tr.append(type, currency, amount, statusCell, date);
-                                                                                                                                                tbody.appendChild(tr);
-                                                                                                                                            });
+                                             tr.append(type, currency, amount, statusCell, date);
+                                             tbody.appendChild(tr);
+                                         });
 
-                                                                                                                                        } catch (error) {
-                                                                                                                                            console.error('Transaction history error:', error);
-                                                                                                                                            tbody.innerHTML = `
-                                                                                                                                                <tr>
-                                                                                                                                                    <td colspan="5">Could not load transaction history.</td>
-                                                                                                                                                </tr>
-                                                                                                                                            `;
-                                                                                                                                        }
+                                     } catch (error) {
+                                         console.error('Transaction history error:', error);
+                                         tbody.innerHTML = `
+                                             <tr>
+                                                 <td colspan="5">Could not load transaction history.</td>
+                                             </tr>
+                                         `;
+                                     }
 }
 
 document.addEventListener('DOMContentLoaded', loadTransactionHistory);
                              </script>
                          </body>
 
+<!-- Mirrored from https://claudeaibot.net/sniperbot/profile by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
 </html>
 
