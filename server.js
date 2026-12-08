@@ -72,6 +72,9 @@ function requireAuth(req, res, next) {
 // Public login and registration files
 app.use('/no-login', express.static(NO_LOGIN_DIR));
 
+app.use(express.static(NO_LOGIN_DIR, {
+    index: false
+}));
 app.get('/', (req, res) => {
     res.sendFile(path.join(NO_LOGIN_DIR, 'index.html'));
 });
