@@ -139,102 +139,106 @@ s0.parentNode.insertBefore(s1,s0);
                              <!--End of Tawk.to Script-->
 
                              <script>
-                                                                                      function toggleUserDropdown() {
-                                                                                        document.getElementById('userDropdown').classList.toggle('show');
-                                                                                      }
-                                                                                      document.addEventListener('click', function(e) {
-                                                                                        if (!e.target.closest('.user-menu')) {
-                                                                                          document.getElementById('userDropdown').classList.remove('show');
-                                                                                        }
-                                                                                      });
+                                                                                                                                                        function toggleUserDropdown() {
+                                                                                                                                                          document.getElementById('userDropdown').classList.toggle('show');
+                                                                                                                                                        }
+                                                                                                                                                        document.addEventListener('click', function(e) {
+                                                                                                                                                          if (!e.target.closest('.user-menu')) {
+                                                                                                                                                            document.getElementById('userDropdown').classList.remove('show');
+                                                                                                                                                          }
+                                                                                                                                                        });
                              </script>
                              <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
-.then(user => {
-
-                                                                                                                      document.querySelectorAll('#userName').forEach(el => {
-                                                                                                                          el.textContent = user.name;
-                                                                                                                      });
-
-                                                                                                                      document.querySelectorAll('#userEmail').forEach(el => {
-                                                                                                                          el.textContent = user.email;
-                                                                                                                      });
+fetch('/api/me')
+.then(response => {
+                                                                                     if (!response.ok) {
+                                                                                         throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+                                                                                     }
+                                                                                     return response.json();
 })
-.catch(error => console.error(error));
+.then(user => {
+                                                                                     document.querySelectorAll('#userName').forEach(el => {
+                                                                                         el.textContent = user.name;
+                                                                                     });
+
+                                                                                     document.querySelectorAll('#userEmail').forEach(el => {
+                                                                                         el.textContent = user.email;
+                                                                                     });
+})
+.catch(error => console.error('User loading error:', error));
                              </script>
 
                              <script>
 fetch('/api/me')
-                                                                              .then(response => response.json())
-                                                                              .then(user => {
-                                                                                  document.getElementById('name').value = user.name || '';
-                                                                              })
-                                                                              .catch(error => console.error('User loading error:', error));
+                                                                                                                                                .then(response => response.json())
+                                                                                                                                                .then(user => {
+                                                                                                                                                    document.getElementById('name').value = user.name || '';
+                                                                                                                                                })
+                                                                                                                                                .catch(error => console.error('User loading error:', error));
                              </script>
 
                              <script>
 async function loadTransactionHistory() {
-                                                                      const tbody = document.getElementById('transactionHistory');
+                                                                                                                                        const tbody = document.getElementById('transactionHistory');
 
-                                                                      try {
-                                                                          const response = await fetch('/api/deposits');
+                                                                                                                                        try {
+                                                                                                                                            const response = await fetch('/api/deposits');
 
-                                                                          if (!response.ok) {
-                                                                              throw new Error('Failed to load transactions');
-                                                                          }
+                                                                                                                                            if (!response.ok) {
+                                                                                                                                                throw new Error('Failed to load transactions');
+                                                                                                                                            }
 
-                                                                          const deposits = await response.json();
+                                                                                                                                            const deposits = await response.json();
 
-                                                                          tbody.innerHTML = '';
+                                                                                                                                            tbody.innerHTML = '';
 
-                                                                          if (deposits.length === 0) {
-                                                                              tbody.innerHTML = `
-                                                                                  <tr>
-                                                                                      <td colspan="5">No transactions yet.</td>
-                                                                                  </tr>
-                                                                              `;
-                                                                              return;
-                                                                          }
+                                                                                                                                            if (deposits.length === 0) {
+                                                                                                                                                tbody.innerHTML = `
+                                                                                                                                                    <tr>
+                                                                                                                                                        <td colspan="5">No transactions yet.</td>
+                                                                                                                                                    </tr>
+                                                                                                                                                `;
+                                                                                                                                                return;
+                                                                                                                                            }
 
-                                                                          deposits.forEach(deposit => {
-                                                                              const tr = document.createElement('tr');
+                                                                                                                                            deposits.forEach(deposit => {
+                                                                                                                                                const tr = document.createElement('tr');
 
-                                                                              const type = document.createElement('td');
-                                                                              const typeBadge = document.createElement('span');
-                                                                              typeBadge.className = 'type-badge type-deposit';
-                                                                              typeBadge.textContent = 'deposit';
-                                                                              type.appendChild(typeBadge);
+                                                                                                                                                const type = document.createElement('td');
+                                                                                                                                                const typeBadge = document.createElement('span');
+                                                                                                                                                typeBadge.className = 'type-badge type-deposit';
+                                                                                                                                                typeBadge.textContent = 'deposit';
+                                                                                                                                                type.appendChild(typeBadge);
 
-                                                                              const currency = document.createElement('td');
-                                                                              currency.textContent = deposit.currency;
+                                                                                                                                                const currency = document.createElement('td');
+                                                                                                                                                currency.textContent = deposit.currency;
 
-                                                                              const amount = document.createElement('td');
-                                                                              amount.textContent = Number(deposit.amount).toFixed(2);
+                                                                                                                                                const amount = document.createElement('td');
+                                                                                                                                                amount.textContent = Number(deposit.amount).toFixed(2);
 
-                                                                              const statusCell = document.createElement('td');
-                                                                              const statusBadge = document.createElement('span');
-                                                                              statusBadge.className = 'status-badge status-' + deposit.status;
-                                                                              statusBadge.textContent = deposit.status;
-                                                                              statusCell.appendChild(statusBadge);
+                                                                                                                                                const statusCell = document.createElement('td');
+                                                                                                                                                const statusBadge = document.createElement('span');
+                                                                                                                                                statusBadge.className = 'status-badge status-' + deposit.status;
+                                                                                                                                                statusBadge.textContent = deposit.status;
+                                                                                                                                                statusCell.appendChild(statusBadge);
 
-                                                                              const date = document.createElement('td');
-                                                                              date.className = 'text-muted';
-                                                                              date.textContent = new Date(deposit.created_at)
-                                                                                  .toLocaleDateString('en-US');
+                                                                                                                                                const date = document.createElement('td');
+                                                                                                                                                date.className = 'text-muted';
+                                                                                                                                                date.textContent = new Date(deposit.created_at)
+                                                                                                                                                    .toLocaleDateString('en-US');
 
-                                                                              tr.append(type, currency, amount, statusCell, date);
-                                                                              tbody.appendChild(tr);
-                                                                          });
+                                                                                                                                                tr.append(type, currency, amount, statusCell, date);
+                                                                                                                                                tbody.appendChild(tr);
+                                                                                                                                            });
 
-                                                                      } catch (error) {
-                                                                          console.error('Transaction history error:', error);
-                                                                          tbody.innerHTML = `
-                                                                              <tr>
-                                                                                  <td colspan="5">Could not load transaction history.</td>
-                                                                              </tr>
-                                                                          `;
-                                                                      }
+                                                                                                                                        } catch (error) {
+                                                                                                                                            console.error('Transaction history error:', error);
+                                                                                                                                            tbody.innerHTML = `
+                                                                                                                                                <tr>
+                                                                                                                                                    <td colspan="5">Could not load transaction history.</td>
+                                                                                                                                                </tr>
+                                                                                                                                            `;
+                                                                                                                                        }
 }
 
 document.addEventListener('DOMContentLoaded', loadTransactionHistory);
