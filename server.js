@@ -95,7 +95,7 @@ app.post('/api/register', async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        const [existing] = await db.execute(
+        const [existing] = await pool.execute(
             'SELECT id FROM users WHERE email = ?',
             [normalizedEmail]
         );
@@ -106,7 +106,7 @@ app.post('/api/register', async (req, res) => {
 
         const hash = await bcrypt.hash(password, 12);
 
-        await db.execute(
+        await pool.execute(
             'INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
             [name.trim(), normalizedEmail, hash]
         );
@@ -128,7 +128,7 @@ app.post('/api/login', async (req, res) => {
             return res.status(400).send('Įvesk el. paštą ir slaptažodį.');
         }
 
-        const [users] = await db.execute(
+        const [users] = await pool.execute(
             'SELECT * FROM users WHERE email = ?',
             [email.trim().toLowerCase()]
         );
@@ -235,7 +235,7 @@ app.use('/images', requireAuth,
 // Current user
 app.get('/api/me', requireAuth, async (req, res) => {
     try {
-        const [rows] = await db.execute(
+        const [rows] = await pool.execute(
             'SELECT id, name, email FROM users WHERE id = ?',
             [req.session.userId]
         );
@@ -278,7 +278,7 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
             return res.status(400).send('Invalid currency');
         }
 
-        const [rows] = await db.execute(
+        const [rows] = await pool.execute(
             'SELECT balance FROM users WHERE id = ?',
             [req.session.userId]
         );
@@ -357,7 +357,7 @@ app.post('/api/deposit', requireAuth, async (req, res) => {
             });
         }
 
-        const [result] = await db.execute(
+        const [result] = await pool.execute(
             `INSERT INTO deposits
              (user_id, currency, amount, status)
              VALUES (?, ?, ?, 'pending')`,
@@ -380,7 +380,7 @@ app.post('/api/deposit', requireAuth, async (req, res) => {
 // Deposit history
 app.get('/api/deposits', requireAuth, async (req, res) => {
     try {
-        const [rows] = await db.execute(
+        const [rows] = await pool.execute(
             `SELECT currency, amount, status, created_at
              FROM deposits
              WHERE user_id = ?
@@ -407,7 +407,7 @@ app.post('/api/profile', requireAuth, async (req, res) => {
             return res.status(400).send('Name is required');
         }
 
-        const [result] = await db.execute(
+        const [result] = await pool.execute(
             'UPDATE users SET name = ? WHERE id = ?',
             [name, req.session.userId]
         );
