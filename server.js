@@ -308,43 +308,31 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
 
 app.get('/api/rates', async (req, res) => {
     try {
-        const url = 'https://api.binance.com/api/v3/ticker/price?symbols=%5B%22ETHUSDT%22,%22BNBUSDT%22,%22SOLUSDT%22%5D';
-
-        const response = await fetch(url);
+        const response = await fetch(
+            'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd'
+        );
 
         if (!response.ok) {
-            const errorText = await response.text();
-
-            console.error('BINANCE ERROR:', response.status, errorText);
-
-            throw new Error(`Binance HTTP ${response.status}`);
+            throw new Error(`CoinGecko HTTP ${response.status}`);
         }
 
         const data = await response.json();
 
-        const prices = {};
-
-        data.forEach(item => {
-            prices[item.symbol.replace('USDT', '')] =
-                Number(item.price);
-        });
-
         res.json({
-            ETH: prices.ETH,
-            BNB: prices.BNB,
-            SOL: prices.SOL,
+            ETH: data.ethereum.usd,
+            BNB: data.binancecoin.usd,
+            SOL: data.solana.usd,
             updatedAt: new Date().toISOString()
         });
 
     } catch (error) {
-        console.error('RATES ERROR:', error);
+        console.error('Rates error:', error);
 
         res.status(503).json({
             error: 'Could not load rates'
         });
     }
 });
-
 // Create deposit
 app.post('/api/deposit', requireAuth, async (req, res) => {
     try {
