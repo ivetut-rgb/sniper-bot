@@ -165,8 +165,7 @@ app.post('/api/login', async (req, res) => {
                     );
                 }
 
-                res.redirect('/dashboard');
-            });
+res.redirect('/sniperbot/dashboard');            });
         });
 
     } catch (error) {
