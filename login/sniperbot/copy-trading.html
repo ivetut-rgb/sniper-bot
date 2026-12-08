@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-trading by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -168,162 +167,162 @@
 /* ── Chart ── */
 let chart;
 async function loadChart(btn) {
-          if (btn) { document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-          const data = await fetch('/sniperbot/api/chart-data?strategy=copy').then(r => r.json());
-          const ctx = document.getElementById('tradeChart').getContext('2d');
-          if (chart) chart.destroy();
-          chart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-              labels: data.map(d => d.date.slice(5)),
-              datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => d.value >= 0 ? '#22c55e' : '#ef4444'), borderRadius: 2 }]
-            },
-            options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
-          });
+                          if (btn) { document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+                          const data = await fetch('/sniperbot/api/chart-data?strategy=copy').then(r => r.json());
+                          const ctx = document.getElementById('tradeChart').getContext('2d');
+                          if (chart) chart.destroy();
+                          chart = new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                              labels: data.map(d => d.date.slice(5)),
+                              datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => d.value >= 0 ? '#22c55e' : '#ef4444'), borderRadius: 2 }]
+                            },
+                            options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+                          });
 }
 loadChart(null);
 
 /* ── Chain select ── */
 let selectedChain = 'ETH';
 const CHAIN = {
-          ETH: {
-            unit: 'ETH',
-            scan: 'Scanning Ethereum mempool & Uniswap flows...',
-            amtMin: 0.01,
-            amtMax: 0.12,
-            amtDec: 3
-          },
-          SOL: {
-            unit: 'SOL',
-            scan: 'Scanning Solana transactions...',
-            amtMin: 0.1,
-            amtMax: 0.35,
-            amtDec: 2
-          }
+                          ETH: {
+                            unit: 'ETH',
+                            scan: 'Scanning Ethereum mempool & Uniswap flows...',
+                            amtMin: 0.01,
+                            amtMax: 0.12,
+                            amtDec: 3
+                          },
+                          SOL: {
+                            unit: 'SOL',
+                            scan: 'Scanning Solana transactions...',
+                            amtMin: 0.1,
+                            amtMax: 0.35,
+                            amtDec: 2
+                          }
 };
 function selectChain(chain, btn) {
-          selectedChain = chain;
-          document.querySelectorAll('.bc-icon').forEach(el => el.classList.remove('active'));
-          if (btn) btn.classList.add('active');
+                          selectedChain = chain;
+                          document.querySelectorAll('.bc-icon').forEach(el => el.classList.remove('active'));
+                          if (btn) btn.classList.add('active');
 }
 
 /* ── Wallet generator ── */
 const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const HEX = '0123456789abcdef';
 function randSolWallet() {
-          let s = '';
-          for (let i = 0; i < 44; i++) s += BASE58[Math.floor(Math.random() * BASE58.length)];
-          return s;
+                          let s = '';
+                          for (let i = 0; i < 44; i++) s += BASE58[Math.floor(Math.random() * BASE58.length)];
+                          return s;
 }
 function randEthWallet() {
-          let s = '0x';
-          for (let i = 0; i < 40; i++) s += HEX[Math.floor(Math.random() * HEX.length)];
-          return s;
+                          let s = '0x';
+                          for (let i = 0; i < 40; i++) s += HEX[Math.floor(Math.random() * HEX.length)];
+                          return s;
 }
 function randWallet() {
-          return selectedChain === 'ETH' ? randEthWallet() : randSolWallet();
+                          return selectedChain === 'ETH' ? randEthWallet() : randSolWallet();
 }
 function shortWallet(w) {
-          if (!w) return '';
-          if (String(w).startsWith('0x')) return w.slice(0, 6) + '...' + w.slice(-4);
-          return w.slice(0, 7) + '...' + w.slice(-4);
+                          if (!w) return '';
+                          if (String(w).startsWith('0x')) return w.slice(0, 6) + '...' + w.slice(-4);
+                          return w.slice(0, 7) + '...' + w.slice(-4);
 }
 function randBetween(a, b, d = 1) {
-          return parseFloat((Math.random() * (b - a) + a).toFixed(d));
+                          return parseFloat((Math.random() * (b - a) + a).toFixed(d));
 }
 function fmtMoney(n) {
-          return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                          return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function generateWallets(count = 50) {
-          return Array.from({ length: count }, () => ({
-            wallet: randWallet(),
-            roi: randBetween(100, 450, 1),
-            winrate: randBetween(55, 97, 1),
-            profit: randBetween(5000, 200000, 2),
-            trades: Math.floor(randBetween(10, 300, 0)),
-            days: Math.floor(randBetween(7, 60, 0))
-          })).sort((a, b) => b.roi - a.roi);
+                          return Array.from({ length: count }, () => ({
+                            wallet: randWallet(),
+                            roi: randBetween(100, 450, 1),
+                            winrate: randBetween(55, 97, 1),
+                            profit: randBetween(5000, 200000, 2),
+                            trades: Math.floor(randBetween(10, 300, 0)),
+                            days: Math.floor(randBetween(7, 60, 0))
+                          })).sort((a, b) => b.roi - a.roi);
 }
 
 /* ── Analysis ── */
 function analysisSteps() {
-          const cfg = CHAIN[selectedChain] || CHAIN.ETH;
-          return [
-            cfg.scan,
-            'Filtering profitable wallets...',
-            'Calculating ROI and winrate...',
-            'Sorting by performance...',
-            'Building wallet database...',
-            'Almost done...'
-          ];
+                          const cfg = CHAIN[selectedChain] || CHAIN.ETH;
+                          return [
+                            cfg.scan,
+                            'Filtering profitable wallets...',
+                            'Calculating ROI and winrate...',
+                            'Sorting by performance...',
+                            'Building wallet database...',
+                            'Almost done...'
+                          ];
 }
 function startAnalysis() {
-          document.getElementById('step1').style.display = 'none';
-          document.getElementById('step2').style.display = 'block';
-          const fill = document.getElementById('progressFill');
-          const sub = document.getElementById('analyzingSub');
-          const steps = analysisSteps();
-          let pct = 0;
-          let stepIdx = 0;
-          sub.textContent = steps[0];
-          const iv = setInterval(() => {
-            pct += randBetween(0.8, 2.5, 1);
-            if (pct > 100) pct = 100;
-            fill.style.width = pct + '%';
-            const ns = Math.min(Math.floor(pct / (100 / steps.length)), steps.length - 1);
-            if (ns !== stepIdx) {
-              stepIdx = ns;
-              sub.textContent = steps[stepIdx];
-            }
-            if (pct >= 100) {
-              clearInterval(iv);
-              document.getElementById('analyzingText').textContent = 'Analysis complete!';
-              sub.textContent = 'Found profitable ' + (selectedChain === 'ETH' ? 'Ethereum' : 'Solana') + ' wallets ✓';
-              setTimeout(showWallets, 600);
-            }
-          }, 60);
+                          document.getElementById('step1').style.display = 'none';
+                          document.getElementById('step2').style.display = 'block';
+                          const fill = document.getElementById('progressFill');
+                          const sub = document.getElementById('analyzingSub');
+                          const steps = analysisSteps();
+                          let pct = 0;
+                          let stepIdx = 0;
+                          sub.textContent = steps[0];
+                          const iv = setInterval(() => {
+                            pct += randBetween(0.8, 2.5, 1);
+                            if (pct > 100) pct = 100;
+                            fill.style.width = pct + '%';
+                            const ns = Math.min(Math.floor(pct / (100 / steps.length)), steps.length - 1);
+                            if (ns !== stepIdx) {
+                              stepIdx = ns;
+                              sub.textContent = steps[stepIdx];
+                            }
+                            if (pct >= 100) {
+                              clearInterval(iv);
+                              document.getElementById('analyzingText').textContent = 'Analysis complete!';
+                              sub.textContent = 'Found profitable ' + (selectedChain === 'ETH' ? 'Ethereum' : 'Solana') + ' wallets ✓';
+                              setTimeout(showWallets, 600);
+                            }
+                          }, 60);
 }
 function showWallets() {
-          document.getElementById('step2').style.display = 'none';
-          document.getElementById('step3').style.display = 'block';
-          const wallets = generateWallets(50);
-          const tbody = document.getElementById('walletsTbody');
-          tbody.innerHTML = '';
-          wallets.forEach(w => {
-            const tr = document.createElement('tr');
-            tr.innerHTML =
-              `<td class="wallet-addr">${shortWallet(w.wallet)}</td>` +
-              `<td class="text-green">${w.roi}%</td>` +
-              `<td>${w.winrate}%</td>` +
-              `<td>${fmtMoney(w.profit)}</td>` +
-              `<td>${w.trades}</td>` +
-              `<td>${w.days}</td>`;
-            tbody.appendChild(tr);
-          });
+                          document.getElementById('step2').style.display = 'none';
+                          document.getElementById('step3').style.display = 'block';
+                          const wallets = generateWallets(50);
+                          const tbody = document.getElementById('walletsTbody');
+                          tbody.innerHTML = '';
+                          wallets.forEach(w => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML =
+                              `<td class="wallet-addr">${shortWallet(w.wallet)}</td>` +
+                              `<td class="text-green">${w.roi}%</td>` +
+                              `<td>${w.winrate}%</td>` +
+                              `<td>${fmtMoney(w.profit)}</td>` +
+                              `<td>${w.trades}</td>` +
+                              `<td>${w.days}</td>`;
+                            tbody.appendChild(tr);
+                          });
 }
 
 /* ── Token data for live terminal ── */
 const TOKEN_LIST_SOL = [
-          ['Ape Fam', 'LUMA'], ['Giga Neko', 'LUMA'], ['Meta Shadow', 'JAIL GSCF'], ['Lion Jail', 'COCO'],
-          ['Easter DAO', 'JAIL GSCF'], ['Sniper Samurai', 'KITO'], ['Judge Doge', 'SOL'], ['Moon Cats', 'MEOW'],
-          ['Degen Apes', 'DAPE'], ['Silly Dragons', 'DRAG'], ['Okay Bears', 'OKAY'], ['DeGods', 'DGOD'],
-          ['Famous Fox', 'FFOX'], ['Aurory', 'AURY'], ['Pesky Penguins', 'PESKY'], ['Solana Monkey', 'SMB'],
-          ['Thugbirdz', 'THUG'], ['Shadowy Coder', 'SHDW'], ['Taiyo Pilots', 'TAIYO'], ['Claynosaurz', 'CLAY'],
-          ['Frogana', 'FROG'], ['Solana Slugs', 'SLUG'], ['Blocksmith Labs', 'FORGE'], ['Sugarheads', 'SUGAR'],
-          ['y00ts', 'Y00T'], ['abc', 'ABC'], ['MadLads', 'MAD'], ['Retardio', 'TARDO'], ['Kanpai Pandas', 'KP']
+                          ['Ape Fam', 'LUMA'], ['Giga Neko', 'LUMA'], ['Meta Shadow', 'JAIL GSCF'], ['Lion Jail', 'COCO'],
+                          ['Easter DAO', 'JAIL GSCF'], ['Sniper Samurai', 'KITO'], ['Judge Doge', 'SOL'], ['Moon Cats', 'MEOW'],
+                          ['Degen Apes', 'DAPE'], ['Silly Dragons', 'DRAG'], ['Okay Bears', 'OKAY'], ['DeGods', 'DGOD'],
+                          ['Famous Fox', 'FFOX'], ['Aurory', 'AURY'], ['Pesky Penguins', 'PESKY'], ['Solana Monkey', 'SMB'],
+                          ['Thugbirdz', 'THUG'], ['Shadowy Coder', 'SHDW'], ['Taiyo Pilots', 'TAIYO'], ['Claynosaurz', 'CLAY'],
+                          ['Frogana', 'FROG'], ['Solana Slugs', 'SLUG'], ['Blocksmith Labs', 'FORGE'], ['Sugarheads', 'SUGAR'],
+                          ['y00ts', 'Y00T'], ['abc', 'ABC'], ['MadLads', 'MAD'], ['Retardio', 'TARDO'], ['Kanpai Pandas', 'KP']
 ];
 const TOKEN_LIST_ETH = [
-          ['Pepe', 'PEPE'], ['Shiba Inu', 'SHIB'], ['Floki', 'FLOKI'], ['Bonk ETH', 'BONK'],
-          ['Turbo', 'TURBO'], ['Mog Coin', 'MOG'], ['Neiro', 'NEIRO'], ['Brett', 'BRETT'],
-          ['Andy', 'ANDY'], ['Toshi', 'TOSHI'], ['Apu Apustaja', 'APU'], ['Gizmo', 'GIZMO'],
-          ['Meme', 'MEME'], ['Baby Doge', 'BABYDOGE'], ['Wojak', 'WOJAK'], ['Milady', 'MILADY'],
-          ['Unibot', 'UNIBOT'], ['Banana Gun', 'BANANA'], ['Maestro Bot', 'MAESTRO'], ['Higher', 'HIGHER'],
-          ['Degen', 'DEGEN'], ['Normie', 'NORMIE'], ['Tybg', 'TYBG'], ['Keycat', 'KEYCAT'],
-          ['Skibidi', 'SKIBIDI'], ['Ponke ETH', 'PONKE'], ['Based Pepe', 'PEPE'], ['Chad', 'CHAD']
+                          ['Pepe', 'PEPE'], ['Shiba Inu', 'SHIB'], ['Floki', 'FLOKI'], ['Bonk ETH', 'BONK'],
+                          ['Turbo', 'TURBO'], ['Mog Coin', 'MOG'], ['Neiro', 'NEIRO'], ['Brett', 'BRETT'],
+                          ['Andy', 'ANDY'], ['Toshi', 'TOSHI'], ['Apu Apustaja', 'APU'], ['Gizmo', 'GIZMO'],
+                          ['Meme', 'MEME'], ['Baby Doge', 'BABYDOGE'], ['Wojak', 'WOJAK'], ['Milady', 'MILADY'],
+                          ['Unibot', 'UNIBOT'], ['Banana Gun', 'BANANA'], ['Maestro Bot', 'MAESTRO'], ['Higher', 'HIGHER'],
+                          ['Degen', 'DEGEN'], ['Normie', 'NORMIE'], ['Tybg', 'TYBG'], ['Keycat', 'KEYCAT'],
+                          ['Skibidi', 'SKIBIDI'], ['Ponke ETH', 'PONKE'], ['Based Pepe', 'PEPE'], ['Chad', 'CHAD']
 ];
 function tokenList() {
-          return selectedChain === 'ETH' ? TOKEN_LIST_ETH : TOKEN_LIST_SOL;
+                          return selectedChain === 'ETH' ? TOKEN_LIST_ETH : TOKEN_LIST_SOL;
 }
 
 let liveInterval = null;
@@ -334,181 +333,185 @@ let tradeAmount = 0;
 const DURATION_MS = 15 * 60 * 1000;
 
 async function startLiveTrading() {
-          const amt = parseFloat(document.getElementById('tradeAmount').value);
-          if (!amt || amt <= 0) {
-            const d = document.getElementById('tradeResult');
-            d.innerHTML = '<div class="alert alert-error">Please enter a valid amount.</div>';
-            d.style.display = 'block';
-            return;
-          }
+                          const amt = parseFloat(document.getElementById('tradeAmount').value);
+                          if (!amt || amt <= 0) {
+                            const d = document.getElementById('tradeResult');
+                            d.innerHTML = '<div class="alert alert-error">Please enter a valid amount.</div>';
+                            d.style.display = 'block';
+                            return;
+                          }
 
-          const balRes = await fetch('/sniperbot/api/balance').then(r => r.json());
-          if (parseFloat(balRes.balance) < amt) {
-            const d = document.getElementById('tradeResult');
-            d.innerHTML = '<div class="alert alert-error">💳 Insufficient balance. Please <a href="/sniperbot/deposit" style="color:#b91c1c;font-weight:700;text-decoration:underline">deposit funds</a> to start trading.</div>';
-            d.style.display = 'block';
-            return;
-          }
+                          const balRes = await fetch('/sniperbot/api/balance').then(r => r.json());
+                          if (parseFloat(balRes.balance) < amt) {
+                            const d = document.getElementById('tradeResult');
+                            d.innerHTML = '<div class="alert alert-error">💳 Insufficient balance. Please <a href="/sniperbot/deposit" style="color:#b91c1c;font-weight:700;text-decoration:underline">deposit funds</a> to start trading.</div>';
+                            d.style.display = 'block';
+                            return;
+                          }
 
-          tradeAmount = amt;
-          liveWins = 0;
-          liveLosses = 0;
-          liveProfitTotal = 0;
-          liveProfitPct = 0;
-          tradingActive = true;
-          const hourlyTarget = randBetween(30, 50, 2);
-          const tradesPerHour = 420;
-          const ev = hourlyTarget / tradesPerHour;
-          const cfg = CHAIN[selectedChain] || CHAIN.ETH;
-          const tokens = tokenList();
+                          tradeAmount = amt;
+                          liveWins = 0;
+                          liveLosses = 0;
+                          liveProfitTotal = 0;
+                          liveProfitPct = 0;
+                          tradingActive = true;
+                          const hourlyTarget = randBetween(30, 50, 2);
+                          const tradesPerHour = 420;
+                          const ev = hourlyTarget / tradesPerHour;
+                          const cfg = CHAIN[selectedChain] || CHAIN.ETH;
+                          const tokens = tokenList();
 
-          document.getElementById('step3').style.display = 'none';
-          document.getElementById('step4').style.display = 'block';
-          document.getElementById('liveTerminal').innerHTML = '';
-          document.getElementById('liveProfitPct').textContent = '0%';
-          document.getElementById('historyPanel').style.display = 'none';
-          document.getElementById('historySummary').style.display = 'none';
+                          document.getElementById('step3').style.display = 'none';
+                          document.getElementById('step4').style.display = 'block';
+                          document.getElementById('liveTerminal').innerHTML = '';
+                          document.getElementById('liveProfitPct').textContent = '0%';
+                          document.getElementById('historyPanel').style.display = 'none';
+                          document.getElementById('historySummary').style.display = 'none';
 
-          let elapsed = 0;
-          liveTimer = setInterval(() => {
-            elapsed += 1000;
-            const left = DURATION_MS - elapsed;
-            if (left <= 0) { stopTrading(); return; }
-            const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
-            document.getElementById('liveTimer').textContent = `${m}:${String(s).padStart(2, '0')} left`;
-          }, 1000);
+                          let elapsed = 0;
+                          liveTimer = setInterval(() => {
+                            elapsed += 1000;
+                            const left = DURATION_MS - elapsed;
+                            if (left <= 0) { stopTrading(); return; }
+                            const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+                            document.getElementById('liveTimer').textContent = `${m}:${String(s).padStart(2, '0')} left`;
+                          }, 1000);
 
-          function spawnTrade() {
-            if (!tradingActive) return;
-            const [name, sym] = tokens[Math.floor(Math.random() * tokens.length)];
-            const wallet = shortWallet(randWallet());
-            const isWin = Math.random() < 0.78;
-            const pct = isWin
-              ? randBetween(Math.max(0.35, ev * 8), Math.max(1.2, ev * 28), 2)
-              : -randBetween(0.2, 0.9, 2);
-            const coinAmt = randBetween(cfg.amtMin, cfg.amtMax, cfg.amtDec);
-            const profitUSD = tradeAmount * pct / 100;
+                          function spawnTrade() {
+                            if (!tradingActive) return;
+                            const [name, sym] = tokens[Math.floor(Math.random() * tokens.length)];
+                            const wallet = shortWallet(randWallet());
+                            const isWin = Math.random() < 0.78;
+                            const pct = isWin
+                              ? randBetween(Math.max(0.35, ev * 8), Math.max(1.2, ev * 28), 2)
+                              : -randBetween(0.2, 0.9, 2);
+                            const coinAmt = randBetween(cfg.amtMin, cfg.amtMax, cfg.amtDec);
+                            const profitUSD = tradeAmount * pct / 100;
 
-            if (isWin) liveWins++; else liveLosses++;
-            liveProfitTotal += profitUSD;
-            liveProfitPct = (liveProfitTotal / tradeAmount * 100);
+                            if (isWin) liveWins++; else liveLosses++;
+                            liveProfitTotal += profitUSD;
+                            liveProfitPct = (liveProfitTotal / tradeAmount * 100);
 
-            appendTerminalRow(name, sym, wallet, coinAmt, cfg.unit, pct, isWin);
-            document.getElementById('liveProfitPct').textContent =
-              (liveProfitPct >= 0 ? '+' : '') + liveProfitPct.toFixed(2) + '%';
-            document.getElementById('liveProfitPct').style.color = liveProfitPct >= 0 ? '#22c55e' : '#ef4444';
+                            appendTerminalRow(name, sym, wallet, coinAmt, cfg.unit, pct, isWin);
+                            document.getElementById('liveProfitPct').textContent =
+                              (liveProfitPct >= 0 ? '+' : '') + liveProfitPct.toFixed(2) + '%';
+                            document.getElementById('liveProfitPct').style.color = liveProfitPct >= 0 ? '#22c55e' : '#ef4444';
 
-            // 2.5–7.5 sec between trades (was 70–130 sec — felt frozen)
-            const delay = Math.floor(Math.random() * 5000) + 2500;
-            if (tradingActive) liveInterval = setTimeout(spawnTrade, delay);
-          }
-          liveInterval = setTimeout(spawnTrade, 800);
+                            // 2.5–7.5 sec between trades (was 70–130 sec — felt frozen)
+                            const delay = Math.floor(Math.random() * 5000) + 2500;
+                            if (tradingActive) liveInterval = setTimeout(spawnTrade, delay);
+                          }
+                          liveInterval = setTimeout(spawnTrade, 800);
 }
 
 function appendTerminalRow(name, sym, wallet, coinAmt, unit, pct, isWin) {
-          const term = document.getElementById('liveTerminal');
-          const row = document.createElement('div');
-          row.className = 'terminal-row terminal-row-new';
-          const resultClass = isWin ? 'term-win' : 'term-loss';
-          const resultText = isWin ? `WIN +${pct}%` : `Loss ${pct}%`;
-          row.innerHTML = `
-            <span class="term-token">${name} <span class="term-sym">(${sym})</span></span>
-            <span class="term-wallet">${wallet}</span>
-            <span class="term-rug">No Rug</span>
-            <span class="term-result">SELL: ${coinAmt} ${unit} <span class="${resultClass}">(${resultText})</span></span>
-          `;
-          term.appendChild(row);
-          while (term.children.length > 40) term.removeChild(term.firstChild);
-          term.scrollTop = term.scrollHeight;
-          setTimeout(() => row.classList.remove('terminal-row-new'), 400);
+                          const term = document.getElementById('liveTerminal');
+                          const row = document.createElement('div');
+                          row.className = 'terminal-row terminal-row-new';
+                          const resultClass = isWin ? 'term-win' : 'term-loss';
+                          const resultText = isWin ? `WIN +${pct}%` : `Loss ${pct}%`;
+                          row.innerHTML = `
+                            <span class="term-token">${name} <span class="term-sym">(${sym})</span></span>
+                            <span class="term-wallet">${wallet}</span>
+                            <span class="term-rug">No Rug</span>
+                            <span class="term-result">SELL: ${coinAmt} ${unit} <span class="${resultClass}">(${resultText})</span></span>
+                          `;
+                          term.appendChild(row);
+                          while (term.children.length > 40) term.removeChild(term.firstChild);
+                          term.scrollTop = term.scrollHeight;
+                          setTimeout(() => row.classList.remove('terminal-row-new'), 400);
 }
 
 function stopTrading() {
-          tradingActive = false;
-          clearTimeout(liveInterval);
-          clearInterval(liveTimer);
+                          tradingActive = false;
+                          clearTimeout(liveInterval);
+                          clearInterval(liveTimer);
 
-          document.getElementById('stopBtn').disabled = true;
-          document.getElementById('stopBtn').textContent = 'Stopped';
-          document.getElementById('liveTimer').textContent = 'Completed';
+                          document.getElementById('stopBtn').disabled = true;
+                          document.getElementById('stopBtn').textContent = 'Stopped';
+                          document.getElementById('liveTimer').textContent = 'Completed';
 
-          sessionStorage.setItem('lastSession', JSON.stringify({
-            wins: liveWins, losses: liveLosses, profit: liveProfitTotal
-          }));
+                          sessionStorage.setItem('lastSession', JSON.stringify({
+                            wins: liveWins, losses: liveLosses, profit: liveProfitTotal
+                          }));
 
-          fetch('/sniperbot/api/save-session', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ strategy: 'copy', amount: tradeAmount, wins: liveWins, losses: liveLosses, profitUSD: liveProfitTotal })
-          });
+                          fetch('/sniperbot/api/save-session', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ strategy: 'copy', amount: tradeAmount, wins: liveWins, losses: liveLosses, profitUSD: liveProfitTotal })
+                          });
 
-          showSessionSummary(liveWins, liveLosses, liveProfitTotal);
+                          showSessionSummary(liveWins, liveLosses, liveProfitTotal);
 
-          setTimeout(() => location.reload(), 5000);
+                          setTimeout(() => location.reload(), 5000);
 }
 
 function showSessionSummary(wins, losses, profit) {
-          const profitNum = parseFloat(profit);
-          document.getElementById('historyPanel').style.display = 'none';
-          document.getElementById('historySummary').style.display = 'block';
-          document.getElementById('historySummary').innerHTML = `
-            <div class="history-summary-box">
-              <span class="hs-icon">₮</span>
-              <span class="hs-text">
-                Win: <strong>${wins}</strong> · Loss: <strong>${losses}</strong> ·
-                Profit: <strong class="${profitNum >= 0 ? 'text-green' : 'text-red'}">${profitNum.toFixed(2)}</strong>
-              </span>
-            </div>
-          `;
+                          const profitNum = parseFloat(profit);
+                          document.getElementById('historyPanel').style.display = 'none';
+                          document.getElementById('historySummary').style.display = 'block';
+                          document.getElementById('historySummary').innerHTML = `
+                            <div class="history-summary-box">
+                              <span class="hs-icon">₮</span>
+                              <span class="hs-text">
+                                Win: <strong>${wins}</strong> · Loss: <strong>${losses}</strong> ·
+                                Profit: <strong class="${profitNum >= 0 ? 'text-green' : 'text-red'}">${profitNum.toFixed(2)}</strong>
+                              </span>
+                            </div>
+                          `;
 }
 
 (function checkLastSession() {
-          const raw = sessionStorage.getItem('lastSession');
-          if (!raw) return;
-          try {
-            const s = JSON.parse(raw);
-            sessionStorage.removeItem('lastSession');
-            showSessionSummary(s.wins, s.losses, s.profit);
-          } catch (e) {}
+                          const raw = sessionStorage.getItem('lastSession');
+                          if (!raw) return;
+                          try {
+                            const s = JSON.parse(raw);
+                            sessionStorage.removeItem('lastSession');
+                            showSessionSummary(s.wins, s.losses, s.profit);
+                          } catch (e) {}
 })();
     </script>
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
-          var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-          (function(){
-          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-          s1.async=true;
-          s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
-          s1.charset='UTF-8';
-          s1.setAttribute('crossorigin','*');
-          s0.parentNode.insertBefore(s1,s0);
-          })();
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b15c66dfd89663d0ad6b1a6/1k96gu7rc';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
     </script>
     <!--End of Tawk.to Script-->
 
     <script>
-            function toggleUserDropdown() {
-              document.getElementById('userDropdown').classList.toggle('show');
-            }
-            document.addEventListener('click', function(e) {
-              if (!e.target.closest('.user-menu')) {
-                document.getElementById('userDropdown').classList.remove('show');
-              }
-            });
+                            function toggleUserDropdown() {
+                              document.getElementById('userDropdown').classList.toggle('show');
+                            }
+                            document.addEventListener('click', function(e) {
+                              if (!e.target.closest('.user-menu')) {
+                                document.getElementById('userDropdown').classList.remove('show');
+                              }
+                            });
     </script>
     <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
-.then(user => {
-
-                    document.querySelectorAll('#userName').forEach(el => {
-                        el.textContent = user.name;
-                    });
-
-                    document.querySelectorAll('#userEmail').forEach(el => {
-                        el.textContent = user.email;
-                    });
+fetch('/api/me')
+.then(response => {
+                                            if (!response.ok) {
+                                                throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+                                            }
+                                            return response.json();
 })
-.catch(error => console.error(error));
+.then(user => {
+                                            document.querySelectorAll('#userName').forEach(el => {
+                                                el.textContent = user.name;
+                                            });
+
+                                            document.querySelectorAll('#userEmail').forEach(el => {
+                                                el.textContent = user.email;
+                                            });
+})
+.catch(error => console.error('User loading error:', error));
     </script>
 </body>
 

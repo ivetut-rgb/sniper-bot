@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/withdraw by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -182,131 +181,136 @@ const userBalance = 0;
 let selectedCur = 'USDT';
 
 async function loadRates() {
-          try {
-            const data = await fetch('/sniperbot/api/rates').then(r => r.json());
-            RATES.ETH = data.ETH || RATES.ETH;
-            RATES.BNB = data.BNB || RATES.BNB;
-            RATES.SOL = data.SOL || RATES.SOL;
-            // Обновляем калькулятор если уже введена сумма
-            updateCalc();
-            // Показываем значок что курс актуальный
-            const badge = document.getElementById('rateBadge');
-            if (badge) {
-              badge.textContent = '● Live';
-              badge.style.color = '#22c55e';
-            }
-          } catch(e) {
-            const badge = document.getElementById('rateBadge');
-            if (badge) { badge.textContent = '● Cached'; badge.style.color = '#f59e0b'; }
-          }
+                  try {
+                    const data = await fetch('/sniperbot/api/rates').then(r => r.json());
+                    RATES.ETH = data.ETH || RATES.ETH;
+                    RATES.BNB = data.BNB || RATES.BNB;
+                    RATES.SOL = data.SOL || RATES.SOL;
+                    // Обновляем калькулятор если уже введена сумма
+                    updateCalc();
+                    // Показываем значок что курс актуальный
+                    const badge = document.getElementById('rateBadge');
+                    if (badge) {
+                      badge.textContent = '● Live';
+                      badge.style.color = '#22c55e';
+                    }
+                  } catch(e) {
+                    const badge = document.getElementById('rateBadge');
+                    if (badge) { badge.textContent = '● Cached'; badge.style.color = '#f59e0b'; }
+                  }
 }
 loadRates();
 setInterval(loadRates, 2 * 60 * 1000);
 
 function selectCurrency(cur, el) {
-          document.querySelectorAll('.currency-option').forEach(e => e.classList.remove('selected'));
-          el.classList.add('selected');
-          selectedCur = cur;
-          document.getElementById('selectedCurrency').value = cur;
-          document.getElementById('walletNet').textContent   = NETWORK_LABELS[cur] || cur;
-          document.getElementById('networkNote').textContent = NETWORK_NOTES[cur] || '';
-          document.getElementById('amountCur').textContent   = '₮ USDT';
-          updateCalc();
+                  document.querySelectorAll('.currency-option').forEach(e => e.classList.remove('selected'));
+                  el.classList.add('selected');
+                  selectedCur = cur;
+                  document.getElementById('selectedCurrency').value = cur;
+                  document.getElementById('walletNet').textContent   = NETWORK_LABELS[cur] || cur;
+                  document.getElementById('networkNote').textContent = NETWORK_NOTES[cur] || '';
+                  document.getElementById('amountCur').textContent   = '₮ USDT';
+                  updateCalc();
 }
 
 function setMax() {
-          document.getElementById('amountInput').value = userBalance.toFixed(2);
-          updateCalc();
+                  document.getElementById('amountInput').value = userBalance.toFixed(2);
+                  updateCalc();
 }
 
 function updateCalc() {
-          const amt = parseFloat(document.getElementById('amountInput').value) || 0;
-          const errEl = document.getElementById('amountError');
-          const calcEl = document.getElementById('wdCalc');
+                  const amt = parseFloat(document.getElementById('amountInput').value) || 0;
+                  const errEl = document.getElementById('amountError');
+                  const calcEl = document.getElementById('wdCalc');
 
-          // Проверяем баланс
-          if (amt > 0 && amt > userBalance) {
-            errEl.textContent = '⚠ Insufficient balance. Max: ' + userBalance.toFixed(2) + ' USDT';
-            errEl.style.display = 'block';
-            calcEl.style.display = 'none';
-            return;
-          }
-          errEl.style.display = 'none';
+                  // Проверяем баланс
+                  if (amt > 0 && amt > userBalance) {
+                    errEl.textContent = '⚠ Insufficient balance. Max: ' + userBalance.toFixed(2) + ' USDT';
+                    errEl.style.display = 'block';
+                    calcEl.style.display = 'none';
+                    return;
+                  }
+                  errEl.style.display = 'none';
 
-          if (amt <= 0) { calcEl.style.display = 'none'; return; }
+                  if (amt <= 0) { calcEl.style.display = 'none'; return; }
 
-          const fee     = FEES[selectedCur] || 1;
-          const net     = Math.max(0, amt - fee);
-          const rate    = RATES[selectedCur] || 1;
-          const receive = selectedCur === 'USDT' ? net.toFixed(2) + ' USDT' : (net / rate).toFixed(6) + ' ' + selectedCur;
+                  const fee     = FEES[selectedCur] || 1;
+                  const net     = Math.max(0, amt - fee);
+                  const rate    = RATES[selectedCur] || 1;
+                  const receive = selectedCur === 'USDT' ? net.toFixed(2) + ' USDT' : (net / rate).toFixed(6) + ' ' + selectedCur;
 
-          document.getElementById('calcSend').textContent    = amt.toFixed(2) + ' USDT';
-          document.getElementById('calcReceive').textContent = receive;
-          document.getElementById('calcFee').textContent     = '~' + fee.toFixed(2) + ' USDT';
-          calcEl.style.display = 'block';
+                  document.getElementById('calcSend').textContent    = amt.toFixed(2) + ' USDT';
+                  document.getElementById('calcReceive').textContent = receive;
+                  document.getElementById('calcFee').textContent     = '~' + fee.toFixed(2) + ' USDT';
+                  calcEl.style.display = 'block';
 }
 
 function submitWithdraw() {
-          const amt    = parseFloat(document.getElementById('amountInput').value) || 0;
-          const wallet = document.getElementById('walletAddress').value.trim();
-          const errEl  = document.getElementById('amountError');
+                  const amt    = parseFloat(document.getElementById('amountInput').value) || 0;
+                  const wallet = document.getElementById('walletAddress').value.trim();
+                  const errEl  = document.getElementById('amountError');
 
-          if (!wallet || wallet.length < 10) {
-            alert('Please enter a valid wallet address.'); return;
-          }
-          if (amt < 10) {
-            errEl.textContent = '⚠ Minimum withdrawal is 10 USDT';
-            errEl.style.display = 'block'; return;
-          }
-          if (amt > userBalance) {
-            errEl.textContent = '⚠ Insufficient balance. Max: ' + userBalance.toFixed(2) + ' USDT';
-            errEl.style.display = 'block'; return;
-          }
-          document.getElementById('withdrawForm').submit();
+                  if (!wallet || wallet.length < 10) {
+                    alert('Please enter a valid wallet address.'); return;
+                  }
+                  if (amt < 10) {
+                    errEl.textContent = '⚠ Minimum withdrawal is 10 USDT';
+                    errEl.style.display = 'block'; return;
+                  }
+                  if (amt > userBalance) {
+                    errEl.textContent = '⚠ Insufficient balance. Max: ' + userBalance.toFixed(2) + ' USDT';
+                    errEl.style.display = 'block'; return;
+                  }
+                  document.getElementById('withdrawForm').submit();
 }
     </script>
 
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
-          var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-          (function(){
-          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-          s1.async=true;
-          s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
-          s1.charset='UTF-8';
-          s1.setAttribute('crossorigin','*');
-          s0.parentNode.insertBefore(s1,s0);
-          })();
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b15c66dfd89663d0ad6b1a6/1k96gu7rc';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
     </script>
     <!--End of Tawk.to Script-->
 
     <script>
-            function toggleUserDropdown() {
-              document.getElementById('userDropdown').classList.toggle('show');
-            }
-            document.addEventListener('click', function(e) {
-              if (!e.target.closest('.user-menu')) {
-                document.getElementById('userDropdown').classList.remove('show');
-              }
-            });
+                    function toggleUserDropdown() {
+                      document.getElementById('userDropdown').classList.toggle('show');
+                    }
+                    document.addEventListener('click', function(e) {
+                      if (!e.target.closest('.user-menu')) {
+                        document.getElementById('userDropdown').classList.remove('show');
+                      }
+                    });
     </script>
     <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
-.then(user => {
 
-                                    document.querySelectorAll('#userName').forEach(el => {
-                                        el.textContent = user.name;
-                                    });
-
-                                    document.querySelectorAll('#userEmail').forEach(el => {
-                                        el.textContent = user.email;
-                                    });
+fetch('/api/me')
+.then(response => {
+            if (!response.ok) {
+                throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+            }
+            return response.json();
 })
-.catch(error => console.error(error));
+.then(user => {
+            document.querySelectorAll('#userName').forEach(el => {
+                el.textContent = user.name;
+            });
+
+            document.querySelectorAll('#userEmail').forEach(el => {
+                el.textContent = user.email;
+            });
+})
+.catch(error => console.error('User loading error:', error));
+  
     </script>
 </body>
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/withdraw by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
 </html>
 

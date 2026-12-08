@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-whales by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -137,79 +136,82 @@
     <script src="../../cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
 (async () => {
-          const data = await fetch('/sniperbot/api/chart-data?strategy=whales').then(r => r.json());
-          new Chart(document.getElementById('whaleChart').getContext('2d'), {
-            type: 'bar',
-            data: {
-              labels: data.map(d => d.date.slice(5)),
-              datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => parseFloat(d.value) >= 0 ? '#22c55e' : '#ef4444'), borderRadius: 2 }]
-            },
-            options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
-          });
+                          const data = await fetch('/sniperbot/api/chart-data?strategy=whales').then(r => r.json());
+                          new Chart(document.getElementById('whaleChart').getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                              labels: data.map(d => d.date.slice(5)),
+                              datasets: [{ data: data.map(d => d.value), backgroundColor: data.map(d => parseFloat(d.value) >= 0 ? '#22c55e' : '#ef4444'), borderRadius: 2 }]
+                            },
+                            options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v + '%' }, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } } }
+                          });
 })();
 
 async function startWhaleTrading() {
-          const amount = document.getElementById('tradeAmount').value;
-          const div = document.getElementById('tradeResult');
-          function showMsg(type, html) { div.innerHTML=`<div class="alert alert-${type}">${html}</div>`; div.style.display='block'; div.scrollIntoView({behavior:'smooth',block:'nearest'}); }
-          if (!amount || parseFloat(amount) <= 0) return showMsg('error', 'Please enter a valid amount.');
-          document.getElementById('startBtn').disabled = true;
-          document.getElementById('startBtn').textContent = 'Analyzing...';
-          const res = await fetch('/sniperbot/api/start-trading', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ strategy: 'whales', amount })
-          }).then(r => r.json());
-          document.getElementById('startBtn').disabled = false;
-          document.getElementById('startBtn').textContent = 'START';
-          if (res.error === 'Insufficient balance') return showMsg('error', '💳 Insufficient balance. Please <a href="/sniperbot/deposit" style="color:#b91c1c;font-weight:700;text-decoration:underline">deposit funds</a> to start trading.');
-          if (res.error) return showMsg('error', res.error);
-          div.innerHTML = `<div class="alert alert-success">✅ ${res.trades.length} whale trades executed!</div>
-            <div class="result-trades">${res.trades.map(t => `<span class="${parseFloat(t.profitPct)>=0?'text-green':'text-red'}">${t.token} ${parseFloat(t.profitPct)>=0?'+':''}${t.profitPct}%</span>`).join('')}</div>`;
-          div.style.display='block';
-          setTimeout(() => location.reload(), 3000);
+                          const amount = document.getElementById('tradeAmount').value;
+                          const div = document.getElementById('tradeResult');
+                          function showMsg(type, html) { div.innerHTML=`<div class="alert alert-${type}">${html}</div>`; div.style.display='block'; div.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+                          if (!amount || parseFloat(amount) <= 0) return showMsg('error', 'Please enter a valid amount.');
+                          document.getElementById('startBtn').disabled = true;
+                          document.getElementById('startBtn').textContent = 'Analyzing...';
+                          const res = await fetch('/sniperbot/api/start-trading', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ strategy: 'whales', amount })
+                          }).then(r => r.json());
+                          document.getElementById('startBtn').disabled = false;
+                          document.getElementById('startBtn').textContent = 'START';
+                          if (res.error === 'Insufficient balance') return showMsg('error', '💳 Insufficient balance. Please <a href="/sniperbot/deposit" style="color:#b91c1c;font-weight:700;text-decoration:underline">deposit funds</a> to start trading.');
+                          if (res.error) return showMsg('error', res.error);
+                          div.innerHTML = `<div class="alert alert-success">✅ ${res.trades.length} whale trades executed!</div>
+                            <div class="result-trades">${res.trades.map(t => `<span class="${parseFloat(t.profitPct)>=0?'text-green':'text-red'}">${t.token} ${parseFloat(t.profitPct)>=0?'+':''}${t.profitPct}%</span>`).join('')}</div>`;
+                          div.style.display='block';
+                          setTimeout(() => location.reload(), 3000);
 }
     </script>
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
-          var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-          (function(){
-          var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-          s1.async=true;
-          s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
-          s1.charset='UTF-8';
-          s1.setAttribute('crossorigin','*');
-          s0.parentNode.insertBefore(s1,s0);
-          })();
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b15c66dfd89663d0ad6b1a6/1k96gu7rc';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
     </script>
     <!--End of Tawk.to Script-->
 
     <script>
-            function toggleUserDropdown() {
-              document.getElementById('userDropdown').classList.toggle('show');
-            }
-            document.addEventListener('click', function(e) {
-              if (!e.target.closest('.user-menu')) {
-                document.getElementById('userDropdown').classList.remove('show');
-              }
-            });
+                            function toggleUserDropdown() {
+                              document.getElementById('userDropdown').classList.toggle('show');
+                            }
+                            document.addEventListener('click', function(e) {
+                              if (!e.target.closest('.user-menu')) {
+                                document.getElementById('userDropdown').classList.remove('show');
+                              }
+                            });
     </script>
     <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
-.then(user => {
-
-                            document.querySelectorAll('#userName').forEach(el => {
-                                el.textContent = user.name;
-                            });
-
-                            document.querySelectorAll('#userEmail').forEach(el => {
-                                el.textContent = user.email;
-                            });
+fetch('/api/me')
+.then(response => {
+                                    if (!response.ok) {
+                                        throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+                                    }
+                                    return response.json();
 })
-.catch(error => console.error(error));
+.then(user => {
+                                    document.querySelectorAll('#userName').forEach(el => {
+                                        el.textContent = user.name;
+                                    });
+
+                                    document.querySelectorAll('#userEmail').forEach(el => {
+                                        el.textContent = user.email;
+                                    });
+})
+.catch(error => console.error('User loading error:', error));
     </script>
 </body>
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/copy-whales by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:40 GMT -->
 </html>
 

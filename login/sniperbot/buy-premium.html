@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/buy-premium by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:39 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -146,58 +145,62 @@
     <script data-cfasync="false" src="../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
     <script>
 function selectCurrency(cur, el) {
-                  document.querySelectorAll('.currency-option').forEach(e => e.classList.remove('selected'));
-                  el.classList.add('selected');
-                  const si = document.getElementById('selectedCurrency');
-                  if (si) si.value = cur;
+                                  document.querySelectorAll('.currency-option').forEach(e => e.classList.remove('selected'));
+                                  el.classList.add('selected');
+                                  const si = document.getElementById('selectedCurrency');
+                                  if (si) si.value = cur;
 }
     </script>
     <!--Start of Tawk.to Script-->
     <script type="text/javascript">
-                  var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-                  (function(){
-                  var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-                  s1.async=true;
-                  s1.src='https://embed.tawk.to/698b32f5c060e01c37489ee3/1jh3ru3sc';
-                  s1.charset='UTF-8';
-                  s1.setAttribute('crossorigin','*');
-                  s0.parentNode.insertBefore(s1,s0);
-                  })();
+var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
+(function(){
+var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+s1.async=true;
+s1.src='https://embed.tawk.to/6b15c66dfd89663d0ad6b1a6/1k96gu7rc';
+s1.charset='UTF-8';
+s1.setAttribute('crossorigin','*');
+s0.parentNode.insertBefore(s1,s0);
+})();
     </script>
     <!--End of Tawk.to Script-->
 
     <script>
-                    function toggleUserDropdown() {
-                      document.getElementById('userDropdown').classList.toggle('show');
-                    }
-                    document.addEventListener('click', function(e) {
-                      if (!e.target.closest('.user-menu')) {
-                        document.getElementById('userDropdown').classList.remove('show');
-                      }
-                    });
+                                    function toggleUserDropdown() {
+                                      document.getElementById('userDropdown').classList.toggle('show');
+                                    }
+                                    document.addEventListener('click', function(e) {
+                                      if (!e.target.closest('.user-menu')) {
+                                        document.getElementById('userDropdown').classList.remove('show');
+                                      }
+                                    });
     </script>
     <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
-.then(user => {
-
-                            document.querySelectorAll('#userName').forEach(el => {
-                                el.textContent = user.name;
-                            });
-
-                            document.querySelectorAll('#userEmail').forEach(el => {
-                                el.textContent = user.email;
-                            });
+fetch('/api/me')
+.then(response => {
+                                                    if (!response.ok) {
+                                                        throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+                                                    }
+                                                    return response.json();
 })
-.catch(error => console.error(error));
+.then(user => {
+                                                    document.querySelectorAll('#userName').forEach(el => {
+                                                        el.textContent = user.name;
+                                                    });
+
+                                                    document.querySelectorAll('#userEmail').forEach(el => {
+                                                        el.textContent = user.email;
+                                                    });
+})
+.catch(error => console.error('User loading error:', error));
     </script>
     <script>
 document.addEventListener('DOMContentLoaded', function () {
-            const params = new URLSearchParams(window.location.search);
+                            const params = new URLSearchParams(window.location.search);
 
-            if (params.get('error') === 'insufficient') {
-                document.getElementById('balanceError').style.display = 'block';
-            }
+                            if (params.get('error') === 'insufficient') {
+                                document.getElementById('balanceError').style.display = 'block';
+                            }
 });
     </script>
 </body>
