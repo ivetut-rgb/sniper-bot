@@ -312,64 +312,26 @@ let ratesRequest = null;
 
 const RATES_CACHE_TIME = 60 * 1000; // 60 seconds
 
+
+let ratesCache = null;
+let ratesCacheAt = 0;
+let ratesRequest = null;
+let ratesRetryAfter = 0;
+
+const RATES_CACHE_TIME = 60 * 1000;
+const RATES_RETRY_TIME = 60 * 1000;
+
 app.get('/api/rates', async (req, res) => {
-    try {
-        // Return cached prices if still fresh
-        if (ratesCache && Date.now() - ratesCacheAt < RATES_CACHE_TIME) {
-            return res.json({
-                ...ratesCache,
-                updatedAt: new Date(ratesCacheAt).toISOString()
-            });
-        }
+    // Return fresh cached prices
+    if (ratesCache && Date.now() - ratesCacheAt < RATES_CACHE_TIME) {
+        return res.json({
+            ...ratesCache,
+            updatedAt: new Date(ratesCacheAt).toISOString()
+        });
+    }
 
-        // Reuse an existing request instead of sending duplicates
-        if (!ratesRequest) {
-            ratesRequest = (async () => {
-                const response = await fetch(
-                    'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd'
-                );
-
-                if (!response.ok) {
-                    throw new Error(`CoinGecko HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-
-                const prices = {
-                    ETH: data.ethereum?.usd,
-                    BNB: data.binancecoin?.usd,
-                    SOL: data.solana?.usd
-                };
-
-                if (Object.values(prices).some(
-                    price => typeof price !== 'number'
-                )) {
-                    throw new Error('Invalid price response');
-                }
-
-                ratesCache = prices;
-                ratesCacheAt = Date.now();
-
-                return prices;
-            })();
-        }
-
-        try {
-            const prices = await ratesRequest;
-
-            res.json({
-                ...prices,
-                updatedAt: new Date(ratesCacheAt).toISOString()
-            });
-
-        } finally {
-            ratesRequest = null;
-        }
-
-    } catch (error) {
-        console.error('Rates error:', error.message);
-
-        // If API fails, return previously cached prices
+    // If API recently failed, don't send another request
+    if (!ratesRequest && Date.now() < ratesRetryAfter) {
         if (ratesCache) {
             return res.json({
                 ...ratesCache,
@@ -378,9 +340,72 @@ app.get('/api/rates', async (req, res) => {
             });
         }
 
-        res.status(503).json({
+        return res.status(503).json({
+            error: 'Rates temporarily unavailable',
+            retryAfter: Math.ceil((ratesRetryAfter - Date.now()) / 1000)
+        });
+    }
+
+    // Reuse existing request
+    if (!ratesRequest) {
+        ratesRequest = (async () => {
+            const response = await fetch(
+                'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd'
+            );
+
+            if (!response.ok) {
+                throw new Error(`CoinGecko HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            const prices = {
+                ETH: data.ethereum?.usd,
+                BNB: data.binancecoin?.usd,
+                SOL: data.solana?.usd
+            };
+
+            if (Object.values(prices).some(
+                price => typeof price !== 'number'
+            )) {
+                throw new Error('Invalid price response');
+            }
+
+            ratesCache = prices;
+            ratesCacheAt = Date.now();
+            ratesRetryAfter = 0;
+
+            return prices;
+        })();
+    }
+
+    try {
+        const prices = await ratesRequest;
+
+        return res.json({
+            ...prices,
+            updatedAt: new Date(ratesCacheAt).toISOString()
+        });
+
+    } catch (error) {
+        console.error('Rates error:', error.message);
+
+        ratesRetryAfter = Date.now() + RATES_RETRY_TIME;
+
+        if (ratesCache) {
+            return res.json({
+                ...ratesCache,
+                updatedAt: new Date(ratesCacheAt).toISOString(),
+                stale: true
+            });
+        }
+
+        return res.status(503).json({
             error: 'Rates temporarily unavailable'
         });
+
+    } finally {
+        ratesRequest = null;
     }
 });
 // Create deposit
