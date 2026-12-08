@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/dashboard by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:36 GMT -->
-<!-- Added by HTTrack --><meta http-equiv="content-type" content="text/html;charset=utf-8" /><!-- /Added by HTTrack -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -197,10 +195,14 @@ function moneyBackModal() { document.getElementById('mbModal').style.display = '
             });
     </script>
     <script>
-fetch('http://localhost:3000/api/me')
-.then(response => response.json())
+fetch('/api/me')
+.then(response => {
+            if (!response.ok) {
+                throw new Error('Nepavyko gauti vartotojo duomenų: ' + response.status);
+            }
+            return response.json();
+})
 .then(user => {
-
             document.querySelectorAll('#userName').forEach(el => {
                 el.textContent = user.name;
             });
@@ -209,10 +211,9 @@ fetch('http://localhost:3000/api/me')
                 el.textContent = user.email;
             });
 })
-.catch(error => console.error(error));
+.catch(error => console.error('User loading error:', error));
     </script>
 </body>
 
-<!-- Mirrored from https://claudeaibot.net/sniperbot/dashboard by HTTrack Website Copier/3.x [XR&CO], Tue, 08 Dec 2026 10:43:39 GMT -->
 </html>
 
