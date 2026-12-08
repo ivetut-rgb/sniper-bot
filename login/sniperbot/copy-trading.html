@@ -31,6 +31,11 @@
                 <a href="day-trading.html" class="app-nav-link ">Day Trading</a>
             </nav>
             <div class="user-menu">
+                <button class="user-btn" onclick="toggleUserDropdown()">
+                    Welcome! <span id="userName"></span>                    <div class="user-avatar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </div>
+                </button>
                 <div class="user-dropdown" id="userDropdown">
                     <div class="dropdown-info">
                         <div class="dropdown-email">
@@ -58,7 +63,7 @@
                         Logout
                     </a>
                 </div>
-            </div>
+                    </div>
         </div>
     </header>
 
