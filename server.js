@@ -320,6 +320,7 @@ const RATES_CACHE_TIME = 60 * 1000;
 const RATES_RETRY_TIME = 60 * 1000;
 const RATES_TIMEOUT = 10000;
 
+
 app.get('/api/rates', async (req, res) => {
 
     const now = Date.now();
@@ -356,24 +357,45 @@ app.get('/api/rates', async (req, res) => {
 
         ratesRequest = (async () => {
 
-            const response = await fetch(
-                'https://api.coinmarketcap.com/data-api/v3/cryptocurrency/quotes/latest?id=1027,1839,5426,825',
-                {
-                    signal: AbortSignal.timeout(RATES_TIMEOUT),
-                    headers: {
-                        'Accept': 'application/json',
-                        'User-Agent': 'Mozilla/5.0'
-                    }
-                }
+            const apiKey = process.env.COINMARKETCAP_API_KEY;
+
+            if (!apiKey) {
+                throw new Error('COINMARKETCAP_API_KEY is missing');
+            }
+
+            const url = new URL(
+                'https://pro-api.coinmarketcap.com/v3/cryptocurrency/quotes/latest'
             );
 
+            url.searchParams.set('symbol', 'ETH,BNB,SOL,USDT');
+            url.searchParams.set('convert', 'USD');
+            url.searchParams.set('skip_invalid', 'true');
+
+            const response = await fetch(url, {
+                signal: AbortSignal.timeout(RATES_TIMEOUT),
+                headers: {
+                    'X-CMC_PRO_API_KEY': apiKey,
+                    'Accept': 'application/json'
+                }
+            });
+
             if (!response.ok) {
-                throw new Error(`CoinMarketCap HTTP ${response.status}`);
+                const body = await response.text();
+
+                throw new Error(
+                    `CoinMarketCap HTTP ${response.status}: ${body.slice(0, 500)}`
+                );
             }
 
             const data = await response.json();
 
-            const coins = data.data?.cryptoCurrencyList;
+            if (String(data.status?.error_code) !== '0') {
+                throw new Error(
+                    data.status?.error_message || 'CoinMarketCap API error'
+                );
+            }
+
+            const coins = data.data;
 
             if (!Array.isArray(coins)) {
                 throw new Error('Invalid CoinMarketCap response');
@@ -382,21 +404,27 @@ app.get('/api/rates', async (req, res) => {
             const prices = {};
 
             for (const coin of coins) {
-                const symbol = coin.symbol;
-                const price = coin.quotes?.[0]?.price;
 
-                if (typeof price === 'number' && Number.isFinite(price)) {
+                const symbol = coin.symbol;
+
+                const price = coin.quote?.find(
+                    quote => quote.symbol === 'USD'
+                )?.price;
+
+                if (
+                    typeof price === 'number' &&
+                    Number.isFinite(price) &&
+                    price > 0
+                ) {
                     prices[symbol] = price;
                 }
             }
 
-            if (
-                !prices.ETH ||
-                !prices.BNB ||
-                !prices.SOL ||
-                !prices.USDT
-            ) {
-                throw new Error('Missing cryptocurrency prices');
+            // Validate all required coins
+            for (const symbol of ['ETH', 'BNB', 'SOL', 'USDT']) {
+                if (typeof prices[symbol] !== 'number') {
+                    throw new Error(`Missing ${symbol} price`);
+                }
             }
 
             const result = {
@@ -407,11 +435,13 @@ app.get('/api/rates', async (req, res) => {
                 source: 'coinmarketcap'
             };
 
+            // Save successful prices
             ratesCache = result;
             ratesCacheAt = Date.now();
             ratesRetryAfter = 0;
 
             return result;
+
         })();
     }
 
@@ -431,6 +461,7 @@ app.get('/api/rates', async (req, res) => {
 
         ratesRetryAfter = Date.now() + RATES_RETRY_TIME;
 
+        // Return previous prices if available
         if (ratesCache) {
             return res.json({
                 ...ratesCache,
