@@ -318,30 +318,30 @@ let ratesRetryAfter = 0;
 
 const RATES_CACHE_TIME = 60 * 1000;
 const RATES_RETRY_TIME = 60 * 1000;
-const RATES_TIMEOUT = 10 * 1000;
+const RATES_TIMEOUT = 10000;
 
 app.get('/api/rates', async (req, res) => {
 
     const now = Date.now();
 
-    // 1. Return fresh cache
+    // Return cached prices
     if (ratesCache && now - ratesCacheAt < RATES_CACHE_TIME) {
         return res.json({
             ...ratesCache,
             updatedAt: new Date(ratesCacheAt).toISOString(),
-            stale: false
+            cached: true
         });
     }
 
-    // 2. Cooldown after API failure
+    // Cooldown after API failure
     if (!ratesRequest && now < ratesRetryAfter) {
 
         if (ratesCache) {
             return res.json({
                 ...ratesCache,
                 updatedAt: new Date(ratesCacheAt).toISOString(),
-                stale: true,
-                retryAfter: Math.ceil((ratesRetryAfter - now) / 1000)
+                cached: true,
+                stale: true
             });
         }
 
@@ -351,45 +351,67 @@ app.get('/api/rates', async (req, res) => {
         });
     }
 
-    // 3. Reuse existing request
+    // Reuse existing request
     if (!ratesRequest) {
 
         ratesRequest = (async () => {
 
             const response = await fetch(
-                'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd',
+                'https://api.coinmarketcap.com/data-api/v3/cryptocurrency/quotes/latest?id=1027,1839,5426,825',
                 {
-                    signal: AbortSignal.timeout(RATES_TIMEOUT)
+                    signal: AbortSignal.timeout(RATES_TIMEOUT),
+                    headers: {
+                        'Accept': 'application/json',
+                        'User-Agent': 'Mozilla/5.0'
+                    }
                 }
             );
 
             if (!response.ok) {
-                throw new Error(`CoinGecko HTTP ${response.status}`);
+                throw new Error(`CoinMarketCap HTTP ${response.status}`);
             }
 
             const data = await response.json();
 
-            const prices = {
-                ETH: data.ethereum?.usd,
-                BNB: data.binancecoin?.usd,
-                SOL: data.solana?.usd
-            };
+            const coins = data.data?.cryptoCurrencyList;
 
-            if (Object.values(prices).some(
-                price => typeof price !== 'number' ||
-                         !Number.isFinite(price) ||
-                         price <= 0
-            )) {
-                throw new Error('Invalid price response');
+            if (!Array.isArray(coins)) {
+                throw new Error('Invalid CoinMarketCap response');
             }
 
-            // Save successful response
-            ratesCache = prices;
+            const prices = {};
+
+            for (const coin of coins) {
+                const symbol = coin.symbol;
+                const price = coin.quotes?.[0]?.price;
+
+                if (typeof price === 'number' && Number.isFinite(price)) {
+                    prices[symbol] = price;
+                }
+            }
+
+            if (
+                !prices.ETH ||
+                !prices.BNB ||
+                !prices.SOL ||
+                !prices.USDT
+            ) {
+                throw new Error('Missing cryptocurrency prices');
+            }
+
+            const result = {
+                ETH: prices.ETH,
+                BNB: prices.BNB,
+                SOL: prices.SOL,
+                USDT: prices.USDT,
+                source: 'coinmarketcap'
+            };
+
+            ratesCache = result;
             ratesCacheAt = Date.now();
             ratesRetryAfter = 0;
 
-            return prices;
-
+            return result;
         })();
     }
 
@@ -400,7 +422,7 @@ app.get('/api/rates', async (req, res) => {
         return res.json({
             ...prices,
             updatedAt: new Date(ratesCacheAt).toISOString(),
-            stale: false
+            cached: false
         });
 
     } catch (error) {
@@ -409,13 +431,12 @@ app.get('/api/rates', async (req, res) => {
 
         ratesRetryAfter = Date.now() + RATES_RETRY_TIME;
 
-        // Return previous prices if available
         if (ratesCache) {
             return res.json({
                 ...ratesCache,
                 updatedAt: new Date(ratesCacheAt).toISOString(),
-                stale: true,
-                retryAfter: RATES_RETRY_TIME / 1000
+                cached: true,
+                stale: true
             });
         }
 
