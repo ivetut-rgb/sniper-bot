@@ -310,6 +310,7 @@ app.post('/sniperbot/buy-premium', requireAuth, async (req, res) => {
 
 
 
+
 let ratesCache = null;
 let ratesCacheAt = 0;
 let ratesRequest = null;
@@ -317,37 +318,49 @@ let ratesRetryAfter = 0;
 
 const RATES_CACHE_TIME = 60 * 1000;
 const RATES_RETRY_TIME = 60 * 1000;
+const RATES_TIMEOUT = 10 * 1000;
 
 app.get('/api/rates', async (req, res) => {
-    // Return fresh cached prices
-    if (ratesCache && Date.now() - ratesCacheAt < RATES_CACHE_TIME) {
+
+    const now = Date.now();
+
+    // 1. Return fresh cache
+    if (ratesCache && now - ratesCacheAt < RATES_CACHE_TIME) {
         return res.json({
             ...ratesCache,
-            updatedAt: new Date(ratesCacheAt).toISOString()
+            updatedAt: new Date(ratesCacheAt).toISOString(),
+            stale: false
         });
     }
 
-    // If API recently failed, don't send another request
-    if (!ratesRequest && Date.now() < ratesRetryAfter) {
+    // 2. Cooldown after API failure
+    if (!ratesRequest && now < ratesRetryAfter) {
+
         if (ratesCache) {
             return res.json({
                 ...ratesCache,
                 updatedAt: new Date(ratesCacheAt).toISOString(),
-                stale: true
+                stale: true,
+                retryAfter: Math.ceil((ratesRetryAfter - now) / 1000)
             });
         }
 
         return res.status(503).json({
             error: 'Rates temporarily unavailable',
-            retryAfter: Math.ceil((ratesRetryAfter - Date.now()) / 1000)
+            retryAfter: Math.ceil((ratesRetryAfter - now) / 1000)
         });
     }
 
-    // Reuse existing request
+    // 3. Reuse existing request
     if (!ratesRequest) {
+
         ratesRequest = (async () => {
+
             const response = await fetch(
-                'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd'
+                'https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana&vs_currencies=usd',
+                {
+                    signal: AbortSignal.timeout(RATES_TIMEOUT)
+                }
             );
 
             if (!response.ok) {
@@ -363,48 +376,59 @@ app.get('/api/rates', async (req, res) => {
             };
 
             if (Object.values(prices).some(
-                price => typeof price !== 'number'
+                price => typeof price !== 'number' ||
+                         !Number.isFinite(price) ||
+                         price <= 0
             )) {
                 throw new Error('Invalid price response');
             }
 
+            // Save successful response
             ratesCache = prices;
             ratesCacheAt = Date.now();
             ratesRetryAfter = 0;
 
             return prices;
+
         })();
     }
 
     try {
+
         const prices = await ratesRequest;
 
         return res.json({
             ...prices,
-            updatedAt: new Date(ratesCacheAt).toISOString()
+            updatedAt: new Date(ratesCacheAt).toISOString(),
+            stale: false
         });
 
     } catch (error) {
+
         console.error('Rates error:', error.message);
 
         ratesRetryAfter = Date.now() + RATES_RETRY_TIME;
 
+        // Return previous prices if available
         if (ratesCache) {
             return res.json({
                 ...ratesCache,
                 updatedAt: new Date(ratesCacheAt).toISOString(),
-                stale: true
+                stale: true,
+                retryAfter: RATES_RETRY_TIME / 1000
             });
         }
 
         return res.status(503).json({
-            error: 'Rates temporarily unavailable'
+            error: 'Rates temporarily unavailable',
+            retryAfter: RATES_RETRY_TIME / 1000
         });
 
     } finally {
         ratesRequest = null;
     }
 });
+
 // Create deposit
 app.post('/api/deposit', requireAuth, async (req, res) => {
     try {
