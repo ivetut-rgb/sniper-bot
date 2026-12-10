@@ -85,15 +85,15 @@ app.post('/api/register', async (req, res) => {
         const { name, email, password, password2 } = req.body;
 
         if (!name || !email || !password || !password2) {
-            return res.status(400).send('Užpildyk visus laukus.');
+            return res.status(400).send('Fill in all fields.');
         }
 
         if (password.length < 6) {
-            return res.status(400).send('Slaptažodis per trumpas.');
+            return res.status(400).send('Password is too short.');
         }
 
         if (password !== password2) {
-            return res.status(400).send('Slaptažodžiai nesutampa.');
+            return res.status(400).send('Passwords do not match.');
         }
 
         const normalizedEmail = email.trim().toLowerCase();
@@ -104,7 +104,7 @@ app.post('/api/register', async (req, res) => {
         );
 
         if (existing.length) {
-            return res.status(409).send('Toks el. paštas jau registruotas.');
+            return res.status(409).send('This email address is already registered.');
         }
 
         const hash = await bcrypt.hash(password, 12);
@@ -118,7 +118,7 @@ app.post('/api/register', async (req, res) => {
 
     } catch (error) {
         console.error('Registration error:', error);
-        res.status(500).send('Registracijos klaida.');
+        res.status(500).send('Registration error.');
     }
 });
 
@@ -128,7 +128,7 @@ app.post('/api/login', async (req, res) => {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(400).send('Įvesk el. paštą ir slaptažodį.');
+            return res.status(400).send('Enter your email and password.');
         }
 
         const [users] = await pool.execute(
@@ -138,7 +138,7 @@ app.post('/api/login', async (req, res) => {
 
         if (!users.length) {
             return res.status(401).send(
-                'Neteisingas el. paštas arba slaptažodis.'
+                'Incorrect email or password.'
             );
         }
 
@@ -148,13 +148,13 @@ app.post('/api/login', async (req, res) => {
 
         if (!valid) {
             return res.status(401).send(
-                'Neteisingas el. paštas arba slaptažodis.'
+                'Incorrect email or password.'
             );
         }
 
         req.session.regenerate((err) => {
             if (err) {
-                return res.status(500).send('Sesijos klaida.');
+                return res.status(500).send('Session error.');
             }
 
             req.session.userId = user.id;
@@ -164,7 +164,7 @@ app.post('/api/login', async (req, res) => {
             req.session.save((saveErr) => {
                 if (saveErr) {
                     return res.status(500).send(
-                        'Nepavyko išsaugoti sesijos.'
+                        'Failed to save session.'
                     );
                 }
 
@@ -173,7 +173,7 @@ res.redirect('/sniperbot/dashboard');            });
 
     } catch (error) {
         console.error('Login error:', error);
-        res.status(500).send('Prisijungimo klaida.');
+        res.status(500).send('Login error.');
     }
 });
 
